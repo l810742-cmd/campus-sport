@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>校園動起來運動基地</title>
+
+  <script>
+    // =========================================================================
+    // 【唯一必改】請貼上你「原本」校園 Firebase 專案的 firebaseConfig
+    // （保留同一組設定，所有已加入的成員、PIN碼與歷史紀錄都會完整保留）
+    // =========================================================================
+    const firebaseConfig = {
+     apiKey: "AIzaSyDM4Gb9hdI2tXVG3A1ocQFv0hh5XDviRV8",
+  authDomain: "exercise-befa3.firebaseapp.com",
+  projectId: "exercise-befa3",
+  storageBucket: "exercise-befa3.firebasestorage.app",
+  messagingSenderId: "631575393545",
+  appId: "1:631575393545:web:1c9ba44db9f05c3dcc4fd8"
+    };
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Quicksand:wght@700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #fffaf5;
+      --bg-grad: linear-gradient(180deg, #fff5f7 0%, #f3fbf9 52%, #fffdf2 100%);
+      --card: #ffffff;
+      --ink: #3e3a4d;
+      --muted: #847e96;
+      --peach: #ff8fa3;
+      --peach-soft: #ffe8ed;
+      --mint: #52c4a8;
+      --mint-soft: #e6f7f3;
+      --lemon: #ffd166;
+      --lemon-soft: #fff6dc;
+      --sky: #72b6f5;
+      --sky-soft: #e9f4fe;
+      --lavender: #a992fa;
+      --lavender-soft: #f1edff;
+      --line: #efe8f0;
+      --shadow: 0 10px 26px rgba(92, 74, 114, 0.08);
+      --shadow-sm: 0 4px 12px rgba(92, 74, 114, 0.07);
+      --radius: 22px;
+      --num-font: "Quicksand", "Noto Sans TC", sans-serif;
+      --zh-font: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0; font-family: var(--zh-font); color: var(--ink);
+      background: var(--bg); background-image: var(--bg-grad); background-attachment: fixed;
+      min-height: 100vh;
+    }
+    body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+    .hidden { display: none !important; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-family: var(--zh-font); font-weight: 700; font-size: 14.5px; color: var(--ink);
+      background: var(--card); border: 1.5px solid var(--line); border-radius: 999px;
+      padding: 9px 16px; box-shadow: var(--shadow-sm); cursor: pointer;
+      touch-action: manipulation; user-select: none; -webkit-user-select: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.95); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-peach { background: linear-gradient(135deg, #ff8fa3, #ffb3c1); color: #fff; border-color: transparent; }
+    .btn-mint { background: linear-gradient(135deg, #52c4a8, #7fd8c2); color: #fff; border-color: transparent; }
+    .btn-sky { background: linear-gradient(135deg, #64b0f5, #8ec5fc); color: #fff; border-color: transparent; }
+    .btn-lemon { background: var(--lemon-soft); color: #8c6200; border-color: #ffe299; }
+    .btn-lavender { background: linear-gradient(135deg, #a992fa, #c2b2fc); color: #fff; border-color: transparent; }
+    .btn-soft { background: #f6f2f7; color: var(--ink); border-color: transparent; box-shadow: none; }
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+    .btn-xs { padding: 4px 10px; font-size: 12px; }
+
+    input, select, textarea {
+      font-family: var(--zh-font); font-size: 15.5px; color: var(--ink);
+      background: #fcfafd; border: 1.5px solid #e6dfea; border-radius: 14px;
+      padding: 10px 13px; width: 100%; outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--mint); background: #fff;
+      box-shadow: 0 0 0 3px rgba(82, 196, 168, 0.2);
+    }
+    textarea { resize: vertical; min-height: 76px; }
+    label.field-label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #5b556e; }
+
+    .container { max-width: 1020px; margin: 0 auto; padding: 14px 12px 24px; }
+
+    .overlay-full {
+      position: fixed; inset: 0; z-index: 220;
+      background: var(--bg-grad); display: flex; align-items: center; justify-content: center;
+      padding: 16px; overflow-y: auto;
+    }
+    .gate-card {
+      width: 100%; max-width: 500px; background: rgba(255,255,255,0.96);
+      border: 1.5px solid #fff; border-radius: 28px; box-shadow: 0 18px 42px rgba(105, 86, 130, 0.12);
+      padding: 26px 20px; text-align: center;
+    }
+    .char-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; margin-top: 14px; max-height: 48vh; overflow-y: auto; padding: 4px; }
+    .char-pick {
+      background: #fcfafd; border: 1.5px solid var(--line); border-radius: 18px;
+      padding: 12px 8px; cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; gap: 6px; font-weight: 700; font-size: 13.5px; color: var(--ink);
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .char-pick:hover { border-color: var(--peach); transform: translateY(-2px); }
+    .char-pick.new-btn { background: var(--mint-soft); border: 1.5px dashed var(--mint); color: #1f7a64; }
+
+    .app-header {
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(10px);
+      border: 1.5px solid #fff; border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 14px 16px; margin-bottom: 14px;
+    }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-icon {
+      width: 46px; height: 46px; flex-shrink: 0;
+      background: linear-gradient(135deg, #ff9ebb, #ffd166);
+      border-radius: 16px; display: grid; place-items: center; font-size: 24px;
+      box-shadow: 0 6px 14px rgba(255, 143, 163, 0.35);
+    }
+    .brand-title { font-size: 19px; font-weight: 900; margin: 0; color: var(--ink); }
+    .brand-sub { font-size: 11.5px; color: var(--muted); font-weight: 500; margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); display: inline-block; }
+    .status-dot.err { background: var(--peach); }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .me-pill {
+      display: inline-flex; align-items: center; gap: 6px; background: var(--peach-soft);
+      border: none; border-radius: 999px; padding: 4px 12px 4px 5px;
+      font-size: 13px; font-weight: 700; color: #b8405a; cursor: pointer;
+    }
+    .me-pill img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+
+    .nav-tabs { display: flex; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .tab-btn { flex: 1; white-space: nowrap; background: #f8f5fa; border: none; box-shadow: none; color: var(--muted); padding: 6px 8px; font-size: 13px; }
+    .tab-btn.active { background: var(--ink); color: #fff; box-shadow: var(--shadow-sm); }
+
+    .panel {
+      background: var(--card); border: 1.5px solid #fff; border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 15px; margin-bottom: 14px;
+    }
+    .panel-title { font-size: 15.5px; font-weight: 900; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    .quest-panel {
+      background: linear-gradient(135deg, #fff6dc 0%, #ffe8ed 100%);
+      border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; margin-bottom: 14px;
+    }
+    .quest-badge {
+      width: 52px; height: 52px; flex-shrink: 0; background: #fff;
+      border-radius: 16px; display: grid; place-items: center; font-size: 28px; box-shadow: var(--shadow-sm);
+    }
+    .quest-claimers { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; align-items: center; }
+    .claimer-chip { background: rgba(255,255,255,0.85); border-radius: 999px; padding: 3px 9px; font-size: 11.5px; font-weight: 700; color: var(--ink); }
+
+    .boss-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 600px) { .boss-grid { grid-template-columns: 1fr 1fr; } }
+    .boss-item { background: #fcfafd; border-radius: 16px; padding: 11px 13px; border: 1px solid var(--line); }
+    .boss-row { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; }
+    .boss-bar { height: 12px; background: #efeaf3; border-radius: 999px; overflow: hidden; }
+    .boss-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+
+    .players-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(162px, 1fr)); gap: 10px;
+    }
+    .player-card {
+      background: #fcfafd; border: 1.5px solid var(--line); border-radius: 18px;
+      padding: 11px 10px; cursor: pointer; transition: transform 0.12s, border-color 0.15s;
+    }
+    .player-card:hover { transform: translateY(-2px); border-color: var(--mint); }
+    .player-card.selected { border-color: var(--lavender); background: var(--lavender-soft); }
+    .player-card.is-me { background: #fff9ec; border-color: var(--lemon); }
+    .player-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .avatar-box {
+      width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px;
+      display: grid; place-items: center; font-size: 24px; position: relative; overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+    .avatar-box.sm { width: 38px; height: 38px; font-size: 20px; border-radius: 12px; }
+    .avatar-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .leave-stamp { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(255,255,255,0.65); }
+    .leave-stamp span { color: #e05a78; border: 2px solid #e05a78; border-radius: 6px; font-size: 15px; font-weight: 900; padding: 1px 4px; transform: rotate(-12deg); }
+    .player-name { font-size: 14px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lv-pill { display: inline-block; font-family: var(--num-font); font-size: 10px; background: var(--lavender-soft); color: #5b3fd6; padding: 1px 7px; border-radius: 999px; font-weight: 700; }
+    .group-tags { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0; }
+    .gtag { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--sky-soft); color: #2b6fb3; }
+    .medal-strip { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0; min-height: 20px; align-items: center; }
+    .medal-dot { display: inline-grid; place-items: center; width: 21px; height: 21px; font-size: 12px; background: var(--lemon-soft); border-radius: 7px; }
+    .hp-bar { height: 9px; background: #efeaf3; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .hp-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #52c4a8, #72b6f5); transition: width 0.35s ease; }
+    .hp-fill.done { background: linear-gradient(90deg, #52c4a8, #ffd166); }
+    .hp-text { font-size: 11px; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; margin-top: 3px; }
+
+    /* 愛心點亮＋迷你進度條（整體週達標主視覺） */
+    .week-visual {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-top: 6px; padding: 4px 8px; border-radius: 999px;
+      background: #f6f2f9; border: 1px solid var(--line);
+    }
+    .week-visual.pass { background: var(--mint-soft); border-color: #a8e5d6; }
+    .week-hearts { display: inline-flex; align-items: center; gap: 1px; font-size: 11px; line-height: 1; flex-shrink: 0; }
+    .week-hearts .h-off { filter: grayscale(1); opacity: 0.3; }
+    .week-mini-wrap { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }
+    .week-mini-bar { flex: 1; height: 6px; background: #e5dfec; border-radius: 999px; overflow: hidden; }
+    .week-mini-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ff8fa3, #ffd166); transition: width 0.35s ease; }
+    .week-visual.pass .week-mini-fill { background: linear-gradient(90deg, #52c4a8, #72b6f5); }
+    .week-mini-txt { font-family: var(--num-font); font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .week-visual.pass .week-mini-txt { color: #167a62; }
+
+    /* 皮克敏風格分區圖鑑 */
+    .dex-section-title { font-size: 14px; font-weight: 900; margin: 14px 0 8px; display: flex; align-items: center; gap: 6px; }
+    .dex-rarity-pill { font-size: 10.5px; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+    .dex-rarity-pill.N { background: #eef2f6; color: #475569; }
+    .dex-rarity-pill.R { background: var(--lavender-soft); color: #5b3fd6; }
+    .dex-rarity-pill.SSR { background: var(--lemon-soft); color: #9a6700; border: 1px solid #ffd166; }
+    .dex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+    .dex-card {
+      background: #fcfafd; border: 1.5px solid var(--line); border-radius: 18px;
+      padding: 10px 8px; text-align: center; position: relative; transition: transform 0.15s;
+    }
+    .dex-card.owned:hover { transform: translateY(-2px); }
+    .dex-card.owned.SSR { background: linear-gradient(135deg, #fff9e6, #fff0f5); border-color: #ffd166; box-shadow: 0 6px 16px rgba(255, 209, 102, 0.28); }
+    .dex-card.locked { opacity: 0.52; filter: grayscale(1); }
+    .dex-media {
+      width: 82px; height: 82px; margin: 0 auto 6px; border-radius: 16px;
+      display: grid; place-items: center; overflow: hidden; font-size: 40px;
+    }
+    .dex-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .dex-count {
+      position: absolute; top: 6px; right: 6px; font-family: var(--num-font);
+      font-size: 10.5px; font-weight: 700; background: var(--ink); color: #fff;
+      padding: 1px 6px; border-radius: 999px;
+    }
+    .dex-name { font-size: 13px; font-weight: 900; margin-bottom: 2px; }
+    .dex-desc { font-size: 10.5px; color: var(--muted); line-height: 1.35; }
+    .seed-box {
+      background: linear-gradient(135deg, #e6f7f3, #fff6dc); border-radius: 18px;
+      padding: 12px 14px; margin-bottom: 12px; border: 1px solid #d4efe7;
+    }
+
+    .status-badge { display: inline-block; font-size: 10.5px; font-weight: 700; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: var(--mint-soft); color: #1f7a64; width: 100%; text-align: center; }
+    .status-badge.sofa { background: var(--lavender-soft); color: #5b3fd6; }
+    .status-badge.leave { background: var(--peach-soft); color: #b8405a; }
+
+    .filter-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; -webkit-overflow-scrolling: touch; }
+    .chip { flex-shrink: 0; font-size: 12.5px; font-weight: 700; padding: 5px 12px; background: #fff; border: 1.5px solid var(--line); border-radius: 999px; cursor: pointer; color: var(--muted); }
+    .chip.active { background: var(--peach); border-color: transparent; color: #fff; }
+    .chip.grp.active { background: var(--sky); }
+
+    .feed-list { display: flex; flex-direction: column; gap: 13px; }
+    .workout-card { background: var(--card); border: 1.5px solid #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; }
+    .workout-card.broadcast { background: linear-gradient(135deg, #fff5f7, #fffdf2); }
+    .workout-card.lucky { background: linear-gradient(135deg, #fff6dc, #e6f7f3); }
+    .workout-card.shake { animation: cardShake 0.16s ease; }
+    @keyframes cardShake { 0% { transform: translate(0,0); } 25% { transform: translate(-2px,1px); } 50% { transform: translate(2px,-1px); } 100% { transform: translate(0,0); } }
+    .wc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .wc-author { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .wc-name-line { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 15px; font-weight: 900; }
+    .wc-time { font-size: 11.5px; color: var(--muted); }
+    .exp-pill { font-family: var(--num-font); font-size: 11px; font-weight: 700; background: var(--lemon-soft); color: #8c6200; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+    .wc-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .stat-badge { font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #f6f2f7; color: var(--ink); }
+    .stat-badge.sport { background: var(--mint-soft); color: #1f7a64; }
+    .stat-badge.ai { background: #e9f4fe; color: #1b65b0; }
+    .stat-badge.mood { background: var(--lemon-soft); color: #8c6200; }
+    .stat-badge.m30 { background: var(--lavender-soft); color: #5b3fd6; }
+    .wc-note { font-size: 14.5px; line-height: 1.55; background: #fcfafd; border-radius: 14px; padding: 9px 12px; margin-bottom: 8px; white-space: pre-wrap; word-break: break-word; }
+    .wc-photo { width: 100%; max-height: 290px; object-fit: cover; border-radius: 16px; cursor: zoom-in; display: block; margin-bottom: 10px; }
+
+    .reactions-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .react-btn {
+      display: inline-flex; align-items: center; gap: 4px; font-family: var(--zh-font);
+      font-size: 12.5px; font-weight: 700; padding: 5px 11px; border: none; border-radius: 999px;
+      background: #f6f2f7; color: var(--ink); cursor: pointer; touch-action: manipulation;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+    .react-btn.praise { background: var(--mint-soft); color: #1d6f5b; }
+    .react-btn.fun { background: var(--peach-soft); color: #b8405a; }
+    .react-btn.pop { animation: btnPop 0.2s ease; background: var(--lemon) !important; color: var(--ink) !important; }
+    @keyframes btnPop { 0% { transform: scale(1); } 50% { transform: scale(1.16); } 100% { transform: scale(1); } }
+    .r-count { font-family: var(--num-font); font-size: 11px; background: rgba(255,255,255,0.85); padding: 1px 6px; border-radius: 999px; min-width: 20px; text-align: center; }
+
+    .comments-box { border-top: 1px dashed #e6dfea; padding-top: 8px; }
+    .comment-item { display: flex; align-items: flex-start; gap: 6px; font-size: 13px; padding: 3px 0; }
+    .comment-body { flex: 1; background: #f8f5fa; border-radius: 12px; padding: 5px 9px; }
+    .comment-name { font-weight: 900; margin-right: 5px; }
+    .comment-form { display: flex; gap: 6px; margin-top: 6px; }
+    .comment-form input { padding: 7px 12px; font-size: 14px; border-radius: 999px; }
+
+    .fab {
+      position: fixed; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 40;
+      padding: 13px 22px; font-size: 16px; border-radius: 999px;
+      background: linear-gradient(135deg, #ff8fa3, #ffb3c1); color: #fff; border: none;
+      box-shadow: 0 10px 24px rgba(255, 143, 163, 0.48);
+    }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(62, 58, 77, 0.45); backdrop-filter: blur(4px);
+      z-index: 100; display: flex; align-items: center; justify-content: center; padding: 14px; overflow-y: auto;
+    }
+    .modal-card {
+      width: 100%; max-width: 520px; max-height: 92vh; max-height: 92dvh; overflow-y: auto;
+      background: #fff; border-radius: 26px; box-shadow: 0 20px 50px rgba(62, 58, 77, 0.2); padding: 18px;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+    .modal-title { font-size: 18px; font-weight: 900; margin: 0; }
+    .sport-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+    .sport-opt {
+      display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px;
+      background: #fcfafd; border: 1.5px solid var(--line); border-radius: 14px;
+      font-weight: 700; font-size: 12.5px; cursor: pointer;
+    }
+    .sport-opt .ico { font-size: 20px; }
+    .sport-opt.active { background: var(--mint-soft); border-color: var(--mint); color: #1a735e; }
+    .form-group { margin-bottom: 12px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sel-chip { padding: 6px 11px; font-size: 12.5px; font-weight: 700; border: 1.5px solid var(--line); border-radius: 999px; background: #fcfafd; cursor: pointer; }
+    .sel-chip.active { background: var(--lemon-soft); border-color: var(--lemon); color: #8c6200; }
+    .group-check-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .group-check {
+      display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px;
+      background: #f6f2f7; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .group-check input { width: auto; margin: 0; }
+    .group-check.on { background: var(--sky-soft); color: #1e62a8; }
+
+    .ai-upload-box {
+      background: linear-gradient(135deg, #e9f4fe, #e6f7f3);
+      border: 1.5px dashed #72b6f5; border-radius: 16px; padding: 12px; text-align: center;
+    }
+    .ai-status { font-size: 12.5px; font-weight: 700; margin-top: 6px; color: #1b65b0; }
+
+    .rank-row { display: flex; align-items: center; gap: 10px; background: #fcfafd; border-radius: 16px; padding: 10px; margin-bottom: 8px; border: 1px solid var(--line); }
+    .rank-num { width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%; background: var(--line); display: grid; place-items: center; font-family: var(--num-font); font-size: 13px; font-weight: 700; }
+    .rank-row:nth-child(1) .rank-num { background: var(--lemon); color: #7a5400; }
+    .rank-row:nth-child(2) .rank-num { background: #e3e8f0; }
+    .rank-row:nth-child(3) .rank-num { background: #ffd8be; }
+    .lottery-stage {
+      background: linear-gradient(135deg, #fff6dc, #ffe8ed); border-radius: 18px;
+      padding: 16px; text-align: center; margin-bottom: 10px;
+    }
+    .lottery-winner { font-size: 26px; font-weight: 900; color: #b8405a; margin: 6px 0; min-height: 36px; }
+    .debt-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fcfafd; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 7px; flex-wrap: wrap; }
+    .debt-row.settled { opacity: 0.55; text-decoration: line-through; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 10px 0 14px; }
+    .kpi-card { background: #fcfafd; border: 1px solid var(--line); border-radius: 16px; padding: 10px; text-align: center; }
+    .kpi-val { font-family: var(--num-font); font-size: 22px; font-weight: 900; color: var(--ink); }
+    .kpi-lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+    .charts-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 14px; }
+    @media (min-width: 720px) { .charts-grid { grid-template-columns: repeat(2, 1fr); } }
+    .chart-box { background: #fcfafd; border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
+    .chart-box h4 { margin: 0 0 8px; font-size: 13.5px; font-weight: 900; color: var(--ink); }
+    .chart-wrap { position: relative; height: 220px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; white-space: nowrap; }
+    table.data-table th, table.data-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+    table.data-table th { background: #f8f5fa; font-weight: 900; color: #5b556e; }
+
+    .player-edit-box { background: #fcfafd; border: 1px solid var(--line); border-radius: 16px; padding: 11px; margin-bottom: 10px; }
+    .setting-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 560px) { .setting-grid { grid-template-columns: repeat(2, 1fr); } }
+    .reaction-edit-row { display: grid; grid-template-columns: 60px 1fr 86px; gap: 6px; margin-bottom: 7px; }
+    .quest-pool-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fcfafd; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; margin-bottom: 6px; font-size: 13px; }
+
+    #fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 300; overflow: hidden; }
+    .fx-pop { position: absolute; font-weight: 900; font-size: 16px; color: #d6456b; text-shadow: 0 2px 6px rgba(255,255,255,0.95); white-space: nowrap; animation: floatUp 0.75s ease-out forwards; }
+    @keyframes floatUp { 0% { transform: translate(-50%, 0) scale(0.7); opacity: 1; } 35% { transform: translate(-50%, -26px) scale(1.2); opacity: 1; } 100% { transform: translate(-50%, -66px) scale(0.95); opacity: 0; } }
+    #toast { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 400; background: rgba(62,58,77,0.95); color: #fff; border-radius: 999px; padding: 9px 18px; font-size: 13.5px; font-weight: 700; box-shadow: 0 8px 22px rgba(0,0,0,0.2); max-width: 90vw; text-align: center; pointer-events: none; }
+    .empty-state { text-align: center; padding: 28px 16px; background: #fff; border-radius: var(--radius); color: var(--muted); font-weight: 700; box-shadow: var(--shadow-sm); }
+    .days-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .day-btn { padding: 10px 6px; font-size: 15px; font-weight: 700; background: #fcfafd; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; }
+    .day-btn.active { background: var(--peach); color: #fff; border-color: transparent; }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="hidden"></div>
+  <div id="fx-layer"></div>
+
+  <!-- Firebase 診斷畫面 -->
+  <div id="setup-screen" class="overlay-full hidden">
+    <div class="gate-card" style="text-align:left;">
+      <div style="font-size:40px; text-align:center;">🌷</div>
+      <h2 id="setup-title" style="margin:6px 0; text-align:center; font-size:20px;">尚未完成 Firebase 設定</h2>
+      <div id="setup-err-box" style="background:var(--peach-soft); color:#a8324e; padding:10px; border-radius:12px; font-size:13px; margin:8px 0;" class="hidden"></div>
+      <div id="setup-body" style="font-size:14px; line-height:1.65;"></div>
+      <div style="margin-top:14px; text-align:center;"><button class="btn btn-peach" onclick="location.reload()">重新連線</button></div>
+    </div>
+  </div>
+
+  <!-- 密碼 / 選角 / 自主報到 -->
+  <div id="gate-overlay" class="overlay-full hidden">
+    <div class="gate-card">
+      <div style="font-size:46px; margin-bottom:4px;">🌈</div>
+      <h1 id="gate-title" style="margin:0 0 6px; font-size:23px; font-weight:900;">校園動起來運動基地</h1>
+      <div id="gate-step-pass">
+        <p style="margin:0 0 16px; color:var(--muted); font-size:14px;">輸入共用通關密碼，一起輕鬆動起來 ✨</p>
+        <input id="pass-input" type="password" inputmode="numeric" placeholder="輸入通關密碼" style="text-align:center; font-size:19px; letter-spacing:3px; margin-bottom:12px; border-radius:999px;" />
+        <button id="btn-enter-pass" class="btn btn-peach" style="width:100%; padding:12px; font-size:16px;">進入基地</button>
+        <div id="pass-err" style="color:#d6456b; font-size:13px; font-weight:700; margin-top:8px; min-height:18px;"></div>
+      </div>
+      <div id="gate-step-char" class="hidden">
+        <p style="margin:0 0 6px; color:var(--muted); font-size:13.5px;">點選你的角色，或是新增自己的檔案（這台裝置會記住）</p>
+        <div id="gate-char-grid" class="char-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主畫面 -->
+  <div id="app" class="container hidden">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">🌤️</div>
+          <div style="min-width:0;">
+            <h1 id="header-title" class="brand-title">校園動起來運動基地</h1>
+            <div class="brand-sub">
+              <span id="conn-dot" class="status-dot"></span>
+              <span id="conn-text">連線中...</span>
+              <span>·</span>
+              <span id="header-month"></span>
+            </div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="btn-me-switch" class="me-pill" title="切換角色">
+            <span id="me-avatar-wrap">😊</span>
+            <span id="me-name">老師</span>
+            <span style="font-size:11px; opacity:0.75;">切換</span>
+          </button>
+          <button id="btn-sound" class="btn btn-sm btn-soft" title="音效開關">🔊</button>
+          <button id="btn-lock" class="btn btn-sm btn-soft" title="鎖定基地">🔒</button>
+        </div>
+      </div>
+      <nav class="nav-tabs">
+        <button class="btn btn-sm tab-btn active" data-tab="hall">🌼 大廳</button>
+        <button class="btn btn-sm tab-btn" data-tab="dex">🎒 圖鑑</button>
+        <button class="btn btn-sm tab-btn" data-tab="board">📊 排行＆報表</button>
+        <button class="btn btn-sm tab-btn" data-tab="settings">⚙️ 設定</button>
+      </nav>
+    </header>
+
+    <!-- 運動大廳 -->
+    <section id="view-hall">
+      <div id="weekly-quest-box" class="quest-panel"></div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>✨ 本月全校一起動（合體集氣）</span>
+          <span id="school-month-hint" style="font-size:12px; color:var(--muted); font-weight:700;"></span>
+        </div>
+        <div id="boss-grid" class="boss-grid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <div>
+            <span>👯 大家本月進度（點頭像篩選戰報）</span>
+            <div id="week-rule-hint" style="font-size:11.5px; color:var(--muted); font-weight:500; margin-top:2px;"></div>
+          </div>
+          <button id="btn-open-leave" class="btn btn-xs btn-lemon">🎟️ 申請休息卡</button>
+        </div>
+        <div id="group-filter-chips" class="filter-chips" style="margin-bottom:10px;"></div>
+        <div id="players-grid" class="players-grid"></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="font-size:16px; font-weight:900;">💌 今日元氣戰報</div>
+        <button id="btn-top-checkin" class="btn btn-sm btn-peach">+ 記錄運動</button>
+      </div>
+      <div id="filter-chips" class="filter-chips"></div>
+      <div id="feed-list" class="feed-list"></div>
+    </section>
+
+    <!-- 皮克敏風格收集圖鑑 -->
+    <section id="view-dex" class="hidden">
+      <div class="panel">
+        <div class="panel-title">
+          <span>🎒 校園日常圖鑑收藏冊</span>
+          <span id="dex-progress-txt" style="font-size:13px; color:var(--mint); font-weight:900;">已收集 0 / 12 種</span>
+        </div>
+        <div id="dex-seed-status" class="seed-box"></div>
+        <div id="dex-sections"></div>
+      </div>
+    </section>
+
+    <!-- 排行、抽獎、圖表分析與 CSV 報表 -->
+    <section id="view-board" class="hidden">
+      <div class="panel">
+        <div class="panel-title">
+          <span>🎰 本月整體目標達標者幸運抽獎</span>
+          <input id="board-month" type="month" style="width:auto; padding:5px 12px; font-size:13.5px; border-radius:999px;" />
+        </div>
+        <div class="lottery-stage">
+          <div style="display:flex; gap:8px; justify-content:center; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
+            <select id="lottery-mode" style="width:auto; padding:5px 12px; font-size:13px; border-radius:999px;">
+              <option value="week" selected>依「整體目標（累積達標週數）」抽獎</option>
+              <option value="month">依「個人月目標達標」抽獎</option>
+            </select>
+            <span id="lottery-week-min-wrap" style="font-size:13px; font-weight:700;">
+              本月至少 <input id="lottery-min-weeks" type="number" min="1" max="6" value="2" style="width:58px; padding:4px 8px; font-size:13px; display:inline-block;" /> 週達標
+            </span>
+          </div>
+          <div style="font-size:12.5px; color:var(--muted); font-weight:700;">符合抽獎資格：<span id="lottery-count">0</span> 位</div>
+          <div id="lottery-winner" class="lottery-winner">準備開獎 ✨</div>
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:8px;">
+            <label style="font-size:12.5px; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+              <input id="lottery-exclude-won" type="checkbox" style="width:auto;" checked /> 排除已中獎者
+            </label>
+            <button id="btn-run-lottery" class="btn btn-sm btn-peach">🎲 隨機抽一位幸運兒</button>
+          </div>
+          <div id="lottery-history" style="font-size:12px; color:var(--muted); margin-top:8px;"></div>
+        </div>
+      </div>
+
+      <!-- 圖像化分析與軌跡報表 -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>📈 運動軌跡分析＆表單匯出</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="btn-export-detail-csv" class="btn btn-xs btn-mint">⬇️ 匯出明細 CSV</button>
+            <button id="btn-export-summary-csv" class="btn btn-xs btn-sky">⬇️ 匯出個人彙總 CSV</button>
+          </div>
+        </div>
+        <div class="two-col" style="margin-bottom:8px;">
+          <div>
+            <label class="field-label">篩選小團體</label>
+            <select id="ana-group"></select>
+          </div>
+          <div>
+            <label class="field-label">篩選特定成員</label>
+            <select id="ana-player"></select>
+          </div>
+        </div>
+        <div id="ana-kpis" class="kpi-grid"></div>
+        <div class="charts-grid">
+          <div class="chart-box">
+            <h4>🍩 運動類型分布（總分鐘）</h4>
+            <div class="chart-wrap"><canvas id="chart-sport"></canvas></div>
+          </div>
+          <div class="chart-box">
+            <h4>📅 各週總運動分鐘趨勢</h4>
+            <div class="chart-wrap"><canvas id="chart-week"></canvas></div>
+          </div>
+          <div class="chart-box" style="grid-column:1 / -1;">
+            <h4>🏅 各小團體平均參與分鐘數（全校對比）</h4>
+            <div class="chart-wrap" style="height:240px;"><canvas id="chart-group"></canvas></div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>日期</th><th>週別</th><th>姓名</th><th>小團體</th><th>運動項目</th><th>分鐘</th><th>30分標記</th><th>距離</th><th>認證</th><th>心得</th>
+              </tr>
+            </thead>
+            <tbody id="ana-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>🏅 小團體 PK 榜（平均月目標達標率）</span></div>
+        <div id="group-rank-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>🌟 個人目標排行榜</span></div>
+        <div id="leaderboard-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>🧋 本月請客名單（欠喝飲料清單）</span>
+          <button id="btn-settle-month" class="btn btn-sm btn-sky">⚡ 結算選定月份</button>
+        </div>
+        <div id="debt-group-filter" class="filter-chips"></div>
+        <div id="debt-list"></div>
+      </div>
+    </section>
+
+    <!-- 管理設定 -->
+    <section id="view-settings" class="hidden">
+      <div id="settings-lock-panel" class="panel" style="text-align:center; padding:30px 18px;">
+        <div style="font-size:44px; margin-bottom:6px;">🔐</div>
+        <h3 style="margin:0 0 6px; font-size:18px;">管理設定已鎖定</h3>
+        <p style="margin:0 0 14px; font-size:13px; color:var(--muted);">請輸入管理員密碼解鎖（預設 8888）</p>
+        <div style="max-width:260px; margin:0 auto;">
+          <input id="admin-pass-input" type="password" inputmode="numeric" placeholder="輸入管理員密碼" style="text-align:center; font-size:18px; letter-spacing:3px; margin-bottom:10px; border-radius:999px;" />
+          <button id="btn-unlock-admin" class="btn btn-peach" style="width:100%;">解鎖設定</button>
+          <div id="admin-pass-err" style="color:#d6456b; font-size:12.5px; font-weight:700; margin-top:8px; min-height:18px;"></div>
+        </div>
+      </div>
+
+      <div id="settings-content" class="hidden">
+        <div class="panel">
+          <div class="panel-title">
+            <span>🌷 基地基本設定</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button id="btn-lock-admin" class="btn btn-sm btn-soft">🔒 鎖定設定</button>
+              <button id="btn-save-settings" class="btn btn-sm btn-mint">💾 儲存全部設定</button>
+            </div>
+          </div>
+          <div class="setting-grid">
+            <div><label class="field-label">網站標題</label><input id="set-title" type="text" maxlength="30" /></div>
+            <div><label class="field-label">共用通關密碼（老師登入）</label><input id="set-passcode" type="text" maxlength="20" /></div>
+            <div><label class="field-label">管理員密碼（設定頁專用）</label><input id="set-admin-passcode" type="text" maxlength="20" /></div>
+            <div><label class="field-label">🤖 Gemini API Key（AI 截圖辨識用）</label><input id="set-gemini-key" type="password" placeholder="從 Google AI Studio 取得貼上" /></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>🎯 整體週達標標準設定（方式 A：符合任一項即達標）</span></div>
+          <div class="setting-grid">
+            <div><label class="field-label">每週目標次數（次，不限單次時長）</label><input id="set-week-count" type="number" min="1" /></div>
+            <div><label class="field-label">每週目標總分鐘（分）</label><input id="set-week-min" type="number" min="10" /></div>
+            <div><label class="field-label">單次建議分鐘（報表標記用，不影響計次）</label><input id="set-rec-min" type="number" min="5" /></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>✨ 全校本月合體集氣目標 &amp; 小團體清單</span></div>
+          <div class="setting-grid" style="margin-bottom:10px;">
+            <div><label class="field-label">全校目標：總次數（次）</label><input id="set-school-count" type="number" min="1" /></div>
+            <div><label class="field-label">全校目標：總分鐘（分）</label><input id="set-school-min" type="number" min="10" /></div>
+          </div>
+          <label class="field-label">小團體名稱清單（一行一個，可讓老師複選加入）</label>
+          <textarea id="set-groups" rows="4"></textarea>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>🎀 每週特別任務庫（管理者可自行新增）</span></div>
+          <div class="setting-grid" style="margin-bottom:8px;">
+            <div><label class="field-label">任務名稱</label><input id="new-q-title" type="text" placeholder="例：操場夕陽散步 20 分鐘" /></div>
+            <div><label class="field-label">勳章 Emoji</label><input id="new-q-badge" type="text" maxlength="4" value="🌸" /></div>
+          </div>
+          <div style="margin-bottom:8px;">
+            <label class="field-label">任務說明／條件</label>
+            <input id="new-q-desc" type="text" placeholder="例：下班後去操場走一走拍張晚霞照" />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <button id="btn-add-quest" class="btn btn-sm btn-lavender">➕ 加入任務池</button>
+            <button id="btn-add-set-quest" class="btn btn-sm btn-peach">⚡ 加入並設為本週任務</button>
+          </div>
+          <div id="set-quest-pool"></div>
+          <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--line);">
+            <div style="font-size:13.5px; font-weight:900; margin-bottom:8px;">📋 本週特別任務達成名單（管理員手動增刪）</div>
+            <div id="set-quest-claimers" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="admin-quest-player" style="flex:1; min-width:160px;"></select>
+              <button type="button" id="btn-admin-add-claimer" class="btn btn-sm btn-mint">➕ 幫他補領勳章</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>👥 成員名單管理</span>
+            <button type="button" id="btn-admin-add-player" class="btn btn-sm btn-sky">➕ 新增成員</button>
+          </div>
+          <div id="set-players-wrap"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>🎒 圖鑑角色管理（平時／節日限定新增）</span></div>
+          <div class="setting-grid" style="margin-bottom:8px;">
+            <div><label class="field-label">角色名稱</label><input id="new-dex-name" type="text" placeholder="例：萬聖南瓜怪、聖誕麋鹿" /></div>
+            <div><label class="field-label">稀有度</label>
+              <select id="new-dex-rarity">
+                <option value="N">一般 (N)</option>
+                <option value="R">罕見 (R)</option>
+                <option value="SSR">稀有 (SSR・金苗保底)</option>
+              </select>
+            </div>
+            <div><label class="field-label">備用 Emoji</label><input id="new-dex-emoji" type="text" value="🎃" maxlength="4" /></div>
+            <div><label class="field-label">代表底色</label><input id="new-dex-bg" type="color" value="#ffe8ed" style="height:42px; padding:3px;" /></div>
+            <div style="grid-column: 1 / -1;"><label class="field-label">動態 GIF 路徑或網址（選填，例：<code>gif/pumpkin.gif</code>）</label><input id="new-dex-gif" type="text" placeholder="gif/檔名.gif（未放檔案會自動顯示 Emoji）" /></div>
+            <div style="grid-column: 1 / -1;"><label class="field-label">校園／節日搞怪說明</label><input id="new-dex-desc" type="text" placeholder="例：萬聖節限定！發完糖果還要去操場跑兩圈" /></div>
+          </div>
+          <button type="button" id="btn-admin-add-dex" class="btn btn-sm btn-lavender">➕ 新增到圖鑑池</button>
+          <div id="set-dex-list" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>💬 6 顆鼓勵／互動按鈕文案</span></div>
+          <div id="set-reactions-wrap"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>🎲 隨機元氣廢話庫（一行一句）</span></div>
+          <textarea id="set-excuses" rows="6"></textarea>
+        </div>
+
+        <div class="panel">
+          <button id="btn-export-json" class="btn btn-sm btn-sky">⬇️ 匯出 JSON 備份</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <button id="fab-checkin" class="btn fab hidden">+ 記錄運動</button>
+
+  <!-- 個人 PIN 碼驗證 Modal -->
+  <div id="modal-pin" class="modal-overlay hidden" style="z-index: 320;">
+    <div class="modal-card" style="max-width:340px; text-align:center;">
+      <div style="font-size:38px; margin-bottom:4px;">🔑</div>
+      <h3 id="pin-modal-title" style="margin:0 0 6px; font-size:18px; font-weight:900;">輸入個人 PIN 碼</h3>
+      <p style="margin:0 0 12px; font-size:13px; color:var(--muted);">為了避免手滑點到別人，請輸入 4 碼數字</p>
+      <input id="pin-verify-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center; font-size:22px; letter-spacing:8px; margin-bottom:10px; border-radius:999px;" />
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-soft" style="flex:1;" data-close="modal-pin">取消</button>
+        <button type="button" id="btn-verify-pin" class="btn btn-mint" style="flex:1;">進入</button>
+      </div>
+      <div id="pin-verify-err" style="color:#d6456b; font-size:12.5px; font-weight:700; margin-top:8px; min-height:18px;"></div>
+    </div>
+  </div>
+
+  <!-- 自主報到 Modal -->
+  <div id="modal-join" class="modal-overlay hidden" style="z-index: 300;">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-head">
+        <h2 class="modal-title">🌸 歡迎加入！建立你的角色</h2>
+        <button class="btn btn-xs btn-soft" data-close="modal-join">✖</button>
+      </div>
+      <form id="join-form">
+        <div class="form-group">
+          <label class="field-label">你的暱稱（必填）</label>
+          <input id="jf-name" type="text" maxlength="12" placeholder="例：小美老師、陳主任" required />
+        </div>
+        <div class="form-group">
+          <label class="field-label">個人 4 碼 PIN 碼（選角／切換防誤點，必填）</label>
+          <input id="jf-pin" type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="例：0815" required />
+        </div>
+        <div class="two-col form-group">
+          <div><label class="field-label">選一個可愛頭像</label><select id="jf-avatar"></select></div>
+          <div><label class="field-label">代表色</label><input id="jf-color" type="color" value="#ff8fa3" style="height:44px; padding:4px;" /></div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">或是上傳頭像照片（選填）</label>
+          <input id="jf-avatar-file" type="file" accept="image/*" style="padding:6px;" />
+        </div>
+        <div class="form-group">
+          <label class="field-label">加入的小團體（可同時勾選多個）</label>
+          <div id="jf-groups" class="group-check-wrap"></div>
+        </div>
+        <div class="two-col form-group">
+          <div>
+            <label class="field-label">個人月目標（額外自我挑戰）</label>
+            <select id="jf-gtype">
+              <option value="count">次數（次）</option>
+              <option value="minutes">總分鐘（分）</option>
+              <option value="totalKm">總里程（km）</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">目標數值</label>
+            <input id="jf-gtarget" type="number" min="1" value="8" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-mint" style="width:100%; padding:12px; font-size:16px;">完成報到，開始動起來！</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 記錄運動 Modal -->
+  <div id="modal-workout" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="mw-title" class="modal-title">✨ 記錄今天的小努力</h2>
+        <button class="btn btn-xs btn-soft" data-close="modal-workout">✖</button>
+      </div>
+      <form id="workout-form">
+        <div class="form-group ai-upload-box">
+          <label class="field-label" style="color:#1b65b0; margin-bottom:6px;">🤖 上傳手錶／手機運動截圖，自動幫你填寫</label>
+          <input id="wf-photo" type="file" accept="image/*" style="padding:6px; background:#fff;" />
+          <div id="wf-ai-status" class="ai-status">有截圖會自動掛上「✅ 截圖認證」並多送 +10 EXP！</div>
+          <div id="wf-photo-preview" class="hidden" style="position:relative; margin-top:8px;">
+            <img id="wf-photo-img" alt="預覽" style="width:100%; max-height:170px; object-fit:cover; border-radius:12px;" />
+            <button type="button" id="btn-remove-photo" class="btn btn-xs btn-peach" style="position:absolute; top:6px; right:6px;">移除</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label">運動項目（可點選或選自訂）</label>
+          <div id="sport-grid" class="sport-grid"></div>
+          <div id="wf-custom-sport-wrap" class="hidden" style="margin-top:6px;">
+            <input id="wf-custom-sport" type="text" maxlength="16" placeholder="輸入項目（例：爬山、跳繩、有氧操）" />
+          </div>
+        </div>
+
+        <div class="two-col form-group">
+          <div><label class="field-label">日期</label><input id="wf-date" type="date" required /></div>
+          <div><label class="field-label">耗時分鐘（必填）</label><input id="wf-min" type="number" min="1" max="1440" placeholder="例：30" required /></div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin:-6px 0 12px;">
+          <button type="button" class="btn btn-xs btn-soft" data-addmin="15">+15</button>
+          <button type="button" class="btn btn-xs btn-soft" data-addmin="20">+20</button>
+          <button type="button" class="btn btn-xs btn-soft" data-addmin="30">+30</button>
+          <button type="button" class="btn btn-xs btn-soft" data-addmin="45">+45</button>
+          <button type="button" class="btn btn-xs btn-soft" data-addmin="60">+60</button>
+        </div>
+
+        <div class="two-col form-group">
+          <div><label class="field-label">距離 km（選填）</label><input id="wf-dist" type="number" min="0" step="0.1" placeholder="例：3.5" /></div>
+          <div><label class="field-label">場景／強度（選填）</label><input id="wf-custom-tag" type="text" maxlength="20" placeholder="例：操場、超慢跑" /></div>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label">今天運動完的感覺</label>
+          <div id="wf-moods" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+        </div>
+
+        <div class="form-group">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+            <label class="field-label" style="margin:0;">今日一句話／小小心得</label>
+            <button type="button" id="btn-rand-excuse" class="btn btn-xs btn-lemon">🎲 隨機來一句</button>
+          </div>
+          <textarea id="wf-note" maxlength="240" placeholder="例：今天改完作業還是去操場走了兩圈！"></textarea>
+        </div>
+
+        <button id="wf-submit" type="submit" class="btn btn-peach" style="width:100%; padding:12px; font-size:16px;">送出打卡 ✨</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 休息卡 Modal -->
+  <div id="modal-leave" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-head">
+        <h2 class="modal-title">🎟️ 申請本月休息卡</h2>
+        <button class="btn btn-xs btn-soft" data-close="modal-leave">✖</button>
+      </div>
+      <div id="leave-body"></div>
+    </div>
+  </div>
+
+  <!-- 燈箱 -->
+  <div id="modal-lightbox" class="modal-overlay hidden" style="background:rgba(40,35,50,0.88);">
+    <div style="position:relative; max-width:94vw; max-height:92vh;">
+      <img id="lightbox-img" alt="放大預覽" style="max-width:94vw; max-height:88vh; border-radius:16px; display:block;" />
+      <button class="btn btn-sm btn-peach" data-close="modal-lightbox" style="position:absolute; top:-14px; right:-8px;">✖ 關閉</button>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+  (() => {
+    'use strict';
+
+    const LS = { pass: 'cm_v1_pass', player: 'cm_v1_player', muted: 'cm_v1_muted' };
+    const SS = { adminOk: 'cm_admin_ok' };
+
+    const SPORTS = [
+      { id: 'run',    name: '跑步/超慢跑', icon: '🏃' },
+      { id: 'walk',   name: '散步/健走',   icon: '🚶' },
+      { id: 'str',    name: '重訓/核心',   icon: '💪' },
+      { id: 'yoga',   name: '瑜伽/拉筋',   icon: '🧘' },
+      { id: 'ball',   name: '球類運動',    icon: '🏸' },
+      { id: 'custom', name: '自訂項目',    icon: '✏️' }
+    ];
+    const SPORT_MAP = Object.fromEntries(SPORTS.map(s => [s.id, s]));
+
+    const MOODS = [
+      { id: 'fresh', label: '神清氣爽', icon: '✨' },
+      { id: 'happy', label: '心情超好', icon: '🥰' },
+      { id: 'tired', label: '微喘爆汗', icon: '💦' },
+      { id: 'sore',  label: '明天鐵腿', icon: '🦵' }
+    ];
+    const MOOD_MAP = Object.fromEntries(MOODS.map(m => [m.id, m]));
+
+    const AVATAR_CHOICES = ['🌸','🐰','🐱','🐶','🐻','🐼','🦊','🐨','🦄','🐣','🍓','🍑','🥑','🌻','🌈','✨','🧘','🏃','🏸','💃'];
+    const GOAL_MAP = { count: { label: '次數', unit: '次' }, minutes: { label: '分鐘', unit: '分' }, totalKm: { label: '里程', unit: 'km' } };
+
+    const LEVELS = [
+      { lv: 1, exp: 0, title: '暖身小芽' }, { lv: 2, exp: 80, title: '元氣散步家' },
+      { lv: 3, exp: 180, title: '自律小達人' }, { lv: 4, exp: 320, title: '校園活力星' },
+      { lv: 5, exp: 500, title: '運動甜心王' }, { lv: 6, exp: 750, title: '健康永動機' },
+      { lv: 7, exp: 1050, title: '傳說級榜樣' }
+    ];
+
+    const DEFAULT_QUEST_POOL = [
+      { id: 'q1', badge: '🌅', title: '操場散步 20 分鐘', desc: '下班後去操場走一走，順便吹風放空 20 分鐘。' },
+      { id: 'q2', badge: '🪜', title: '走樓梯不搭電梯 3 次', desc: '本週內至少 3 次改走樓梯，順便練腿力！' },
+      { id: 'q3', badge: '🧘', title: '肩頸伸展 10 分鐘', desc: '改完作業或開完會，拉筋放鬆一下肩膀和腰。' },
+      { id: 'q4', badge: '👯', title: '揪同事一起動', desc: '跟一位夥伴一起散步、拉筋或打球，拍照留念更讚。' },
+      { id: 'q5', badge: '💧', title: '運動後補水打卡', desc: '運動完立刻喝一大杯水，照顧自己的身體 ✨' },
+      { id: 'q6', badge: '🎵', title: '跟著音樂超慢跑', desc: '開一首喜歡的歌，原地或操場超慢跑 15 分鐘。' }
+    ];
+
+    const DEFAULT_DEX_ITEMS = [
+      // 一般 (N) - 已對應你的 6 個動態 GIF
+      { id: 'coffee',    rarity: 'N',   name: '續命美式怪',     emoji: '☕', bg: '#f5ebe0', gif: 'gif/coffee.gif',    desc: '早上第一節沒喝到這杯，靈魂還在停車場' },
+      { id: 'chalk',     rarity: 'N',   name: '粉筆灰小精靈',   emoji: '🖍️', bg: '#e8f1f8', gif: 'gif/chalk.gif',     desc: '總是偷偷藏在板擦裡面，拍下去會大爆發' },
+      { id: 'frog',      rarity: 'N',   name: '操場搶跑蛙',     emoji: '🐸', bg: '#e6f7f3', gif: 'gif/frog.gif',      desc: '下班鐘一響，跑得比學生還快的小青蛙' },
+      { id: 'paperclip', rarity: 'N',   name: '隱形迴紋針',     emoji: '📎', bg: '#e9f4fe', gif: 'gif/paperclip.gif', desc: '明明放在桌上，要訂公文時永遠找不到' },
+      { id: 'duck',      rarity: 'N',   name: '飲水機排隊鴨',   emoji: '🦆', bg: '#fff6dc', gif: 'gif/duck.gif',      desc: '每次裝水都要聊三分鐘，裝到變成冰水' },
+      { id: 'bear',      rarity: 'N',   name: '營養午餐守護熊', emoji: '🐻', bg: '#ffe8ed', gif: 'gif/bear.gif',      desc: '負責守護今天有沒有炸雞腿跟布丁' },
+      // 罕見 (R)
+      { id: 'cat',       rarity: 'R',   name: '警衛室巡邏貓',   emoji: '🐱', bg: '#f1edff', gif: 'gif/cat.gif',      desc: '全校最自由的生物，連主任都要讓路' },
+      { id: 'horn',      rarity: 'R',   name: '廣播室小喇叭',   emoji: '📢', bg: '#ffede0', gif: 'gif/horn.gif',     desc: '「各位老師同學請注意～」聽了就緊張' },
+      { id: 'sloth',     rarity: 'R',   name: '午休秒睡樹懶',   emoji: '🦥', bg: '#eaf5e9', gif: 'gif/sloth.gif',    desc: '趴下去 3 秒鐘直接進入平行宇宙' },
+      { id: 'homework',  rarity: 'R',   name: '改不完作業怪',   emoji: '🧾', bg: '#f7ebf7', gif: 'gif/homework.gif', desc: '本子改完一疊，回頭又冒出兩疊的神秘生物' },
+      // 稀有 (SSR・金苗保底)
+      { id: 'boba',      rarity: 'SSR', name: '無糖珍奶獨角獸', emoji: '🧋', bg: '#fff4d6', gif: 'gif/boba.gif',     desc: '喝下去零熱量、運動效率翻倍的傳說生物' },
+      { id: 'trophy',    rarity: 'SSR', name: '校園自律大魔王', emoji: '🏆', bg: '#fff1b8', gif: 'gif/trophy.gif',   desc: '週週達標、連沙發都吸不住的傳奇老師' }
+    ];
+
+    const DEFAULT_CONFIG = {
+      siteTitle: '校園動起來運動基地',
+      passcode: '123456789',
+      adminPasscode: '8888',
+      geminiApiKey: '',
+      weeklyTargetCount: 3,
+      weeklyTargetMinutes: 150,
+      recommendedSingleMinutes: 30,
+      schoolTargets: { count: 150, minutes: 4500 },
+      groups: ['行政處室', '低年級', '中年級', '高年級', '科任', '自組小隊'],
+      reactions: [
+        { key: 'r0', emoji: '👏', label: '水啦',       kind: 'praise' },
+        { key: 'r1', emoji: '✨', label: '太強了吧',   kind: 'praise' },
+        { key: 'r2', emoji: '🥰', label: '仙女好自律', kind: 'praise' },
+        { key: 'r3', emoji: '💪', label: '今天有動給過', kind: 'fun'  },
+        { key: 'r4', emoji: '🙋', label: '明天換我',   kind: 'fun'    },
+        { key: 'r5', emoji: '🧘', label: '記得拉筋',   kind: 'fun'    }
+      ],
+      excuses: [
+        '改完作業差點睡著，還是去操場走了兩圈',
+        '動一下明天心情比較美麗 ✨',
+        '今天純粹來跟太陽打個招呼',
+        '只要有開始，就贏過昨天的自己！',
+        '流一點汗，整個人都鬆開來了'
+      ],
+      questPool: clone(DEFAULT_QUEST_POOL),
+      dexItems: clone(DEFAULT_DEX_ITEMS)
+    };
+
+    const DEFAULT_PLAYERS = [
+      { id: 'p1', order: 1, name: '小美老師', avatar: '🌸', avatarImg: '', color: '#ff8fa3', groups: ['行政處室'], goalType: 'count', goalTarget: 8, pin: '' },
+      { id: 'p2', order: 2, name: '阿明老師', avatar: '🐻', avatarImg: '', color: '#72b6f5', groups: ['高年級'],   goalType: 'minutes', goalTarget: 240, pin: '' }
+    ];
+
+    function clone(o) { return JSON.parse(JSON.stringify(o)); }
+    function getLocalDateStr(d = new Date()) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+    function getMonthStr(ds = getLocalDateStr()) { return ds.slice(0, 7); }
+    function parseDateLocal(s) { const [y,m,d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12, 0, 0); }
+    function addDaysStr(s, days) { const d = parseDateLocal(s); d.setDate(d.getDate() + days); return getLocalDateStr(d); }
+    function getWeekKey(d = new Date()) {
+      const t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      t.setDate(t.getDate() - ((t.getDay() + 6) % 7) + 3);
+      return `${t.getFullYear()}-W${String(1 + Math.round((t - new Date(t.getFullYear(), 0, 4)) / 604800000)).padStart(2, '0')}`;
+    }
+    function getWeekKeyFromDateStr(ds) {
+      if (!ds || !/^\d{4}-\d{2}-\d{2}$/.test(ds)) return getWeekKey();
+      return getWeekKey(parseDateLocal(ds));
+    }
+    function formatTs(ts) { if (!ts) return ''; const d = new Date(ts); return `${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+    function safeColor(c) { return /^#[0-9a-fA-F]{6}$/.test(c || '') ? c : '#ff8fa3'; }
+    function safePhoto(s) { return typeof s === 'string' && /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(s) ? s : ''; }
+    function renderAv(p) { const img = safePhoto(p.avatarImg); return img ? `<img src="${img}" alt="${esc(p.name)}" />` : `<span>${esc(p.avatar || '🌸')}</span>`; }
+
+    function getWeeklyRule() {
+      return {
+        targetCount: Math.max(1, Number(state.config.weeklyTargetCount) || 3),
+        targetMinutes: Math.max(10, Number(state.config.weeklyTargetMinutes) || 150),
+        recSingleMin: Math.max(5, Number(state.config.recommendedSingleMinutes) || 30)
+      };
+    }
+
+    function getWeekStatsForPlayer(pid, wk) {
+      const rule = getWeeklyRule();
+      const ws = realWorkouts().filter(w => w.playerId === pid && w.date && getWeekKeyFromDateStr(w.date) === wk);
+      const count = ws.length;
+      const minutes = ws.reduce((s, w) => s + (Number(w.minutes) || 0), 0);
+      const passed = (count >= rule.targetCount) || (minutes >= rule.targetMinutes);
+      return { count, minutes, passed };
+    }
+
+    function getPassedWeeksInMonth(pid, monthStr) {
+      const weekSet = new Set();
+      realWorkouts().filter(w => w.playerId === pid && w.date && w.date.startsWith(monthStr)).forEach(w => {
+        weekSet.add(getWeekKeyFromDateStr(w.date));
+      });
+      let passed = 0;
+      weekSet.forEach(wk => { if (getWeekStatsForPlayer(pid, wk).passed) passed++; });
+      return passed;
+    }
+
+    function calcExp({ minutes, note, hasPhoto, aiVerified }) {
+      let exp = 20 + Math.floor((Number(minutes) || 0) / 10) * 5;
+      if ((note && note.trim()) || hasPhoto) exp += 5;
+      if (aiVerified) exp += 10;
+      return exp;
+    }
+    function getLv(exp) {
+      let cur = LEVELS[0];
+      for (const l of LEVELS) { if (exp >= l.exp) cur = l; }
+      return cur;
+    }
+
+    const SFX = {
+      ctx: null, muted: localStorage.getItem(LS.muted) === '1',
+      ensure() { if (this.muted) return null; if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); } if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(()=>{}); return this.ctx; },
+      tone(freq, dur=0.07, type='sine', vol=0.07, delay=0) { const ctx=this.ensure(); if(!ctx) return; const now=ctx.currentTime+delay, o=ctx.createOscillator(), g=ctx.createGain(); o.type=type; o.frequency.setValueAtTime(freq, now); g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now+dur); o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now+dur+0.01); },
+      pop(c=1) { this.tone(480 + Math.min(c, 15) * 36, 0.06, 'sine', 0.065); },
+      ok() { [523, 659, 784, 1046].forEach((f,i) => this.tone(f, 0.1, 'triangle', 0.08, i*0.06)); },
+      err() { this.tone(240, 0.14, 'sine', 0.08); }
+    };
+
+    const state = {
+      config: clone(DEFAULT_CONFIG), players: clone(DEFAULT_PLAYERS),
+      workouts: [], comments: [], leaves: [], debts: [], weeklyQuests: [], draws: [],
+      meId: localStorage.getItem(LS.player) || null, unlocked: false,
+      adminUnlocked: sessionStorage.getItem(SS.adminOk) === '1',
+      activeTab: 'hall', filterPlayer: 'all', filterSport: 'all', filterGroup: 'all', debtGroupFilter: 'all',
+      selectedBoardMonth: getMonthStr(), anaGroup: 'all', anaPlayer: 'all',
+      draftComments: {}, pendingReactions: {}, combo: { key:'', count:0, lastAt:0 },
+      editingId: null, formSport: 'run', formMood: '', formPhoto: '', formAiVerified: false,
+      joinAvatarImg: '', pendingAvatarImgs: {}, leaveDays: 2, booted: false, connStatus: 'wait'
+    };
+    let db = null, flushTimer = null;
+    let charts = { sport: null, week: null, group: null };
+
+    function showSetup(title, err, body) {
+      document.getElementById('gate-overlay').classList.add('hidden');
+      document.getElementById('app').classList.add('hidden');
+      document.getElementById('fab-checkin').classList.add('hidden');
+      document.getElementById('setup-title').textContent = title;
+      const eb = document.getElementById('setup-err-box');
+      if (err) { eb.textContent = err; eb.classList.remove('hidden'); } else eb.classList.add('hidden');
+      document.getElementById('setup-body').innerHTML = body;
+      document.getElementById('setup-screen').classList.remove('hidden');
+    }
+
+    const Backend = {
+      async init() {
+        if (!firebaseConfig || !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('PASTE_')) {
+          showSetup('請先貼上 Firebase 設定', '', '<p>打開這個 <code>index.html</code>，把最上方的 <code>firebaseConfig</code> 換成你原本的校園 Firebase 專案設定後重新整理即可。</p>');
+          return;
+        }
+        try {
+          firebase.initializeApp(firebaseConfig);
+          db = firebase.firestore();
+          await this.ensureSeeds();
+          this.subscribe();
+        } catch (err) {
+          showSetup('Firebase 連線失敗', `${err.code || ''}: ${err.message || err}`, '<p>請檢查 Firebase 設定與 Firestore 規則是否已發布。</p>');
+        }
+      },
+      async ensureSeeds() {
+        const cRef = db.collection('config').doc('main'), cSnap = await cRef.get();
+        if (!cSnap.exists) await cRef.set(clone(DEFAULT_CONFIG));
+        const pSnap = await db.collection('players').get();
+        if (pSnap.empty) {
+          const b = db.batch();
+          DEFAULT_PLAYERS.forEach(p => b.set(db.collection('players').doc(p.id), p));
+          await b.commit();
+        }
+        const wk = getWeekKey(), qRef = db.collection('weeklyQuests').doc(wk);
+        if (!(await qRef.get()).exists) {
+          const pool = (cSnap.exists && cSnap.data().questPool && cSnap.data().questPool.length) ? cSnap.data().questPool : DEFAULT_QUEST_POOL;
+          const pick = pool[Math.floor(Math.random() * pool.length)];
+          await qRef.set({ weekKey: wk, badge: pick.badge, title: pick.title, desc: pick.desc, completedBy: [], createdAt: Date.now() });
+        }
+      },
+      subscribe() {
+        let r1 = false, r2 = false;
+        const ready = () => { if (r1 && r2 && !state.booted) { state.booted = true; state.connStatus = 'live'; document.getElementById('setup-screen').classList.add('hidden'); renderAll(); } else if (state.booted) renderAll(); };
+        const onErr = err => { state.connStatus = 'err'; if (err.code === 'permission-denied') showSetup('Firestore 權限被拒絕', err.code, '請確認 Firestore 規則已允許讀寫並發布。'); };
+        db.collection('config').doc('main').onSnapshot(s => { if (s.exists) state.config = { ...clone(DEFAULT_CONFIG), ...s.data() }; r1 = true; ready(); }, onErr);
+        db.collection('players').onSnapshot(s => { const a=[]; s.forEach(d=>a.push({id:d.id,...d.data()})); state.players = a.sort((x,y)=>(x.order||0)-(y.order||0)); r2 = true; ready(); }, onErr);
+        db.collection('workouts').orderBy('createdAt','desc').limit(1000).onSnapshot(s => { const a=[]; s.forEach(d=>a.push({id:d.id,...d.data()})); state.workouts=a; if(state.booted) renderAll(); }, onErr);
+        db.collection('comments').orderBy('createdAt','asc').limit(1000).onSnapshot(s => { const a=[]; s.forEach(d=>a.push({id:d.id,...d.data()})); state.comments=a; if(state.booted) renderFeed(); }, onErr);
+        db.collection('leaves').onSnapshot(s => { const a=[]; s.forEach(d=>a.push({id:d.id,...d.data()})); state.leaves=a; if(state.booted) renderAll(); }, onErr);
+        db.collection('debts').orderBy('createdAt','desc').onSnapshot(s => { const a=[]; s.forEach(d=>a.push({id:d.id,...d.data()})); state.debts=a; if(state.booted) renderAll(); }, onErr);
+        db.collection('weeklyQuests').onSnapshot(s => { const a=[]; s.forEach(d=>a.push({id:d.id,...d.data()})); state.weeklyQuests=a; if(state.booted) renderAll(); }, onErr);
+        db.collection('draws').orderBy('createdAt','desc').onSnapshot(s => { const a=[]; s.forEach(d=>a.push({id:d.id,...d.data()})); state.draws=a; if(state.booted && state.activeTab==='board') renderBoard(); }, onErr);
+      },
+      async addPlayer(p) { await db.collection('players').doc(p.id).set(p); },
+      async saveSettings(cfg, players) {
+        const b = db.batch(); b.set(db.collection('config').doc('main'), cfg);
+        const keep = new Set(players.map(p=>p.id));
+        const snap = await db.collection('players').get();
+        snap.forEach(d => { if (!keep.has(d.id)) b.delete(d.ref); });
+        players.forEach(p => b.set(db.collection('players').doc(p.id), p));
+        await b.commit();
+      },
+      async addWorkout(d) { await db.collection('workouts').add({ ...d, createdAt: Date.now(), reactions: {} }); },
+      async updateWorkout(id, d) { await db.collection('workouts').doc(id).update({ ...d, updatedAt: Date.now() }); },
+      async deleteWorkout(id) {
+        const b = db.batch(); b.delete(db.collection('workouts').doc(id));
+        (await db.collection('comments').where('workoutId','==',id).get()).forEach(d=>b.delete(d.ref));
+        await b.commit();
+      },
+      async incReactions(wId, deltas) {
+        const upd = {}; Object.entries(deltas).forEach(([k,v]) => { if(v>0) upd[`reactions.${k}`] = firebase.firestore.FieldValue.increment(v); });
+        if (Object.keys(upd).length) await db.collection('workouts').doc(wId).update(upd);
+      },
+      async addComment(wId, pid, text) { await db.collection('comments').add({ workoutId: wId, playerId: pid, text, createdAt: Date.now() }); },
+      async delComment(id) { await db.collection('comments').doc(id).delete(); },
+      async setWeeklyQuest(wk, q) { await db.collection('weeklyQuests').doc(wk).set({ weekKey: wk, badge: q.badge||'🌸', title: q.title, desc: q.desc||'', completedBy: [], createdAt: Date.now() }); },
+      async claimQuest(wk, q, pid) {
+        const ref = db.collection('weeklyQuests').doc(wk), snap = await ref.get(); if (!snap.exists) return;
+        const list = snap.data().completedBy || []; if (list.some(c=>c.playerId===pid)) return;
+        const b = db.batch();
+        b.update(ref, { completedBy: [...list, { playerId: pid, at: Date.now() }] });
+        b.set(db.collection('workouts').doc(`qd_${wk}_${pid}`), {
+          type: 'quest_complete', playerId: pid, sport: 'yoga', date: getLocalDateStr(), minutes: 0, distance: 0,
+          note: `${q.badge||'🌸'} 完成本週小任務「${q.title}」！獲得可愛勳章＋40 EXP ✨`, exp: 40, reactions: {}, createdAt: Date.now()
+        });
+        await b.commit();
+      },
+      async revokeQuestClaim(wk, pid) {
+        const ref = db.collection('weeklyQuests').doc(wk), snap = await ref.get();
+        if (!snap.exists) return;
+        const list = (snap.data().completedBy || []).filter(c => c.playerId !== pid);
+        const b = db.batch();
+        b.update(ref, { completedBy: list });
+        b.delete(db.collection('workouts').doc(`qd_${wk}_${pid}`));
+        await b.commit();
+      },
+      async useLeave(pid, m, sDate, eDate, days, reason) {
+        const key = `${pid}_${m}`, p = state.players.find(x=>x.id===pid), b = db.batch();
+        b.set(db.collection('leaves').doc(key), { playerId: pid, month: m, startDate: sDate, endDate: eDate, days, reason, createdAt: Date.now() });
+        b.set(db.collection('workouts').doc(`lb_${key}`), {
+          type: 'leave_broadcast', playerId: pid, sport: 'yoga', date: sDate, minutes: 0, distance: 0,
+          note: `🎟️ ${p?p.name:'夥伴'} 申請休息卡 ${days} 天（${sDate}～${eDate}）${reason?`｜${reason}`:'，好好充電再回來！'}`, exp: 0, reactions: {}, createdAt: Date.now()
+        });
+        await b.commit();
+      },
+      async cancelLeave(id) {
+        const b = db.batch(); b.delete(db.collection('leaves').doc(id)); b.delete(db.collection('workouts').doc(`lb_${id}`)); await b.commit();
+      },
+      async recordDraw(month, winner) {
+        const b = db.batch();
+        b.set(db.collection('draws').doc(), { month, playerId: winner.id, playerName: winner.name, createdAt: Date.now() });
+        b.set(db.collection('workouts').doc(), {
+          type: 'lucky_draw', playerId: winner.id, sport: 'yoga', date: getLocalDateStr(), minutes: 0, distance: 0,
+          note: `🎉 恭喜 ${winner.name} 抽中 ${month} 達標幸運獎！太棒了～`, exp: 0, reactions: {}, createdAt: Date.now()
+        });
+        await b.commit();
+      },
+      async settleMonth(month, items) {
+        const b = db.batch();
+        items.forEach(it => b.set(db.collection('debts').doc(), { ...it, settled: false, createdAt: Date.now() }));
+        await b.commit();
+      },
+      async toggleDebt(id, next) { await db.collection('debts').doc(id).update({ settled: next }); },
+      async delDebt(id) { await db.collection('debts').doc(id).delete(); }
+    };
+
+    /* Gemini AI 視覺辨識（使用最新 gemini-3.5-flash-lite） */
+    async function runGeminiAnalyze(dataUrl) {
+      const apiKey = (state.config.geminiApiKey || '').trim();
+      const statusEl = document.getElementById('wf-ai-status');
+      if (!apiKey) {
+        statusEl.textContent = '📷 已附上截圖（管理員尚未設定 Gemini API Key，請手動確認欄位即可）';
+        state.formAiVerified = false;
+        return;
+      }
+      statusEl.textContent = '🤖 AI 辨識截圖中，請稍候 1～2 秒...';
+      try {
+        const base64 = dataUrl.split(',')[1];
+        const mime = (dataUrl.match(/^data:(image\/[a-zA-Z+]+);/) || [])[1] || 'image/jpeg';
+        const prompt = `請分析這張運動手錶/手機截圖或運動照片，並「只」回傳純 JSON（不要加 markdown 標記），欄位如下：
+{
+  "isWorkout": true或false,
+  "sport": "run"|"walk"|"str"|"yoga"|"ball"|"custom",
+  "customSportName": "若sport為custom則填中文運動名稱，否則空字串",
+  "minutes": 整數分鐘數,
+  "distanceKm": 數字公里數,
+  "date": "YYYY-MM-DD",
+  "comment": "用繁體中文寫一句可愛、幽默、鼓勵人心的15~30字運動心得"
+}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: base64 } }] }] })
+        });
+        if (!res.ok) throw new Error(`API ${res.status}`);
+        const json = await res.json();
+        const raw = ((json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts[0].text) || '').replace(/```json|```/g, '').trim();
+        const data = JSON.parse(raw);
+
+        if (data.sport && SPORT_MAP[data.sport]) state.formSport = data.sport;
+        if (data.sport === 'custom' && data.customSportName) document.getElementById('wf-custom-sport').value = data.customSportName;
+        if (data.minutes > 0) document.getElementById('wf-min').value = Math.round(data.minutes);
+        if (data.distanceKm > 0) document.getElementById('wf-dist').value = Math.round(data.distanceKm * 10) / 10;
+        if (data.comment && !document.getElementById('wf-note').value.trim()) document.getElementById('wf-note').value = data.comment;
+
+        let warn = '';
+        if (data.date && /^\d{4}-\d{2}-\d{2}$/.test(data.date)) {
+          const today = getLocalDateStr();
+          if (data.date < addDaysStr(today, -3)) warn = ` ⚠️ 注意：圖片日期似乎是 ${data.date}（舊圖提醒）`;
+          else document.getElementById('wf-date').value = data.date;
+        }
+        state.formAiVerified = Boolean(data.isWorkout);
+        renderWorkoutFormUI();
+        statusEl.textContent = (data.isWorkout ? `✅ AI 辨識成功！已自動填入（多送 +10 EXP）` : '📷 已上傳（未明確讀出數據，請手動確認）') + warn;
+        SFX.ok();
+      } catch (err) {
+        state.formAiVerified = false;
+        statusEl.textContent = '📷 已附上截圖（AI 暫時無法辨識，直接手動填寫就可以囉）';
+      }
+    }
+
+    function compressImg(file, maxSide = 720, quality = 0.72, square = false) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader(); r.onerror = () => reject(new Error('讀圖失敗'));
+        r.onload = ev => {
+          const img = new Image(); img.onerror = () => reject(new Error('格式不支援'));
+          img.onload = () => {
+            const c = document.createElement('canvas'), ctx = c.getContext('2d');
+            if (square) { const s = Math.min(img.width, img.height); c.width = maxSide; c.height = maxSide; ctx.drawImage(img, (img.width-s)/2, (img.height-s)/2, s, s, 0, 0, maxSide, maxSide); }
+            else { let w=img.width, h=img.height; if(w>maxSide||h>maxSide){ if(w>=h){h=Math.round(h*maxSide/w);w=maxSide;}else{w=Math.round(w*maxSide/h);h=maxSide;} } c.width=w; c.height=h; ctx.drawImage(img,0,0,w,h); }
+            resolve(c.toDataURL('image/jpeg', quality));
+          }; img.src = ev.target.result;
+        }; r.readAsDataURL(file);
+      });
+    }
+
+    function realWorkouts() { return state.workouts.filter(w => !['leave_broadcast','quest_complete','lucky_draw'].includes(w.type)); }
+    function getExp(pid) { return state.workouts.filter(w => w.playerId===pid && !['leave_broadcast','lucky_draw'].includes(w.type)).reduce((s,w)=>s+(Number(w.exp)||0),0); }
+    function getBadges(pid) {
+      const list = [];
+      state.weeklyQuests.forEach(q => { if ((q.completedBy||[]).some(c=>c.playerId===pid)) list.push({ badge: q.badge||'🌸', title: q.title||'' }); });
+      return list;
+    }
+    function getMonthStats(p, m) {
+      const ws = realWorkouts().filter(w => w.playerId===p.id && w.date && w.date.startsWith(m));
+      let count=ws.length, minutes=0, totalKm=0;
+      ws.forEach(w => { minutes += Number(w.minutes)||0; totalKm += Number(w.distance)||0; });
+      totalKm = Math.round(totalKm*10)/10;
+      const gType = p.goalType||'count', target = Math.max(1, Number(p.goalTarget)||1);
+      const actual = gType==='minutes'?minutes:(gType==='totalKm'?totalKm:count);
+      const passedWeeks = getPassedWeeksInMonth(p.id, m);
+      return { count, minutes, totalKm, actual, target, pct: Math.round((actual/target)*100), unit: (GOAL_MAP[gType]||GOAL_MAP.count).unit, passedWeeks };
+    }
+    function getActiveLeave(pid, today=getLocalDateStr()) { return state.leaves.find(l=>l.playerId===pid && today>=l.startDate && today<=l.endDate)||null; }
+    function getIdleDays(pid) {
+      const ds = realWorkouts().filter(w=>w.playerId===pid&&w.date).map(w=>w.date).sort().reverse();
+      if (!ds.length) return null; const today = getLocalDateStr(); if (ds[0] >= today) return 0;
+      return Math.round((parseDateLocal(today) - parseDateLocal(ds[0])) / 86400000);
+    }
+
+    let toastT = null;
+    function toast(msg) { const el=document.getElementById('toast'); el.textContent=msg; el.classList.remove('hidden'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.add('hidden'), 2800); }
+    function fxPop(x, y, txt) { const s=document.createElement('span'); s.className='fx-pop'; s.textContent=txt; s.style.left=`${x+(Math.random()-0.5)*34}px`; s.style.top=`${y-8}px`; document.getElementById('fx-layer').appendChild(s); setTimeout(()=>s.remove(), 750); }
+    function queueReact(wId, rKey, btn) {
+      if (!state.pendingReactions[wId]) state.pendingReactions[wId] = {};
+      state.pendingReactions[wId][rKey] = (state.pendingReactions[wId][rKey]||0) + 1;
+      const w = state.workouts.find(x=>x.id===wId);
+      if (w) btn.querySelector('.r-count').textContent = (Number((w.reactions&&w.reactions[rKey])||0) + state.pendingReactions[wId][rKey]);
+      const now = Date.now(), k = `${wId}_${rKey}`;
+      state.combo = (state.combo.key===k && now-state.combo.lastAt<1100) ? { key:k, count:state.combo.count+1, lastAt:now } : { key:k, count:1, lastAt:now };
+      SFX.pop(state.combo.count);
+      btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop');
+      const card = btn.closest('.workout-card'); if (card && state.combo.count>=2) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+      const r = btn.getBoundingClientRect(), rc = (state.config.reactions||[]).find(x=>x.key===rKey);
+      fxPop(r.left+r.width/2, r.top, state.combo.count>=3 ? `${rc?rc.emoji:'✨'} +1 (${state.combo.count}連擊)` : `${rc?rc.emoji:'✨'} +1`);
+      if (!flushTimer) flushTimer = setTimeout(flushReacts, 450);
+    }
+    async function flushReacts() {
+      clearTimeout(flushTimer); flushTimer = null;
+      const entries = Object.entries(state.pendingReactions); state.pendingReactions = {};
+      for (const [wId, deltas] of entries) { try { await Backend.incReactions(wId, deltas); } catch(e){} }
+    }
+
+    function renderGate() {
+      document.getElementById('gate-title').textContent = state.config.siteTitle;
+      state.unlocked = localStorage.getItem(LS.pass) === String(state.config.passcode);
+      const gate = document.getElementById('gate-overlay'), app = document.getElementById('app'), fab = document.getElementById('fab-checkin');
+      if (!state.unlocked) { gate.classList.remove('hidden'); app.classList.add('hidden'); fab.classList.add('hidden'); document.getElementById('gate-step-pass').classList.remove('hidden'); document.getElementById('gate-step-char').classList.add('hidden'); return; }
+      if (!state.players.find(p=>p.id===state.meId)) {
+        gate.classList.remove('hidden'); app.classList.add('hidden'); fab.classList.add('hidden');
+        document.getElementById('gate-step-pass').classList.add('hidden'); document.getElementById('gate-step-char').classList.remove('hidden');
+        document.getElementById('gate-char-grid').innerHTML = state.players.map(p => `<button class="char-pick" data-pick="${esc(p.id)}"><div class="avatar-box" style="background:${safeColor(p.color)};">${renderAv(p)}</div><span>${esc(p.name)}</span></button>`).join('') +
+          `<button class="char-pick new-btn" id="btn-open-join"><div class="avatar-box" style="background:#fff; color:var(--mint);">➕</div><span>我是新成員</span></button>`;
+        return;
+      }
+      gate.classList.add('hidden'); app.classList.remove('hidden'); fab.classList.remove('hidden');
+    }
+
+    function renderHeader() {
+      document.title = state.config.siteTitle; document.getElementById('header-title').textContent = state.config.siteTitle;
+      const m = getMonthStr(); document.getElementById('header-month').textContent = `${Number(m.slice(5,7))} 月`;
+      const me = state.players.find(p=>p.id===state.meId);
+      if (me) {
+        const img = safePhoto(me.avatarImg);
+        document.getElementById('me-avatar-wrap').innerHTML = img ? `<img src="${img}" />` : esc(me.avatar);
+        document.getElementById('me-name').textContent = me.name;
+      }
+      document.getElementById('btn-sound').textContent = SFX.muted ? '🔇' : '🔊';
+    }
+
+    function renderWeeklyQuest() {
+      const box = document.getElementById('weekly-quest-box'), wk = getWeekKey();
+      const q = state.weeklyQuests.find(x=>x.id===wk || x.weekKey===wk);
+      if (!q) { box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><span>🎀 本週特別任務尚未抽出</span><button class="btn btn-xs btn-peach" id="btn-reroll-quest">🎲 抽一個</button></div>`; return; }
+      const done = q.completedBy || [], meDone = done.some(c=>c.playerId===state.meId);
+      box.innerHTML = `<div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:flex-start;">
+        <div style="display:flex; gap:10px; flex:1; min-width:210px;">
+          <div class="quest-badge">${esc(q.badge||'🌸')}</div>
+          <div><div style="font-size:11px; font-weight:700; color:#b8405a;">本週特別任務 · ${esc(wk)}（完成 +40 EXP & 領勳章）</div>
+          <div style="font-size:16.5px; font-weight:900; margin:2px 0;">${esc(q.title)}</div>
+          <div style="font-size:13px; color:#5b556e;">${esc(q.desc||'')}</div></div>
+        </div>
+        <button id="btn-claim-quest" class="btn btn-sm ${meDone?'btn-soft':'btn-mint'}" ${meDone?'disabled':''}>${meDone?'✅ 已領勳章':'✅ 我完成了！'}</button>
+      </div>
+      ${done.length ? `<div class="quest-claimers"><span style="font-size:11.5px; color:var(--muted);">已達成：</span>${done.map(c=>{const p=state.players.find(x=>x.id===c.playerId); return `<span class="claimer-chip">${esc(q.badge||'🌸')} ${esc(p?p.name:'夥伴')}</span>`;}).join('')}</div>` : ''}`;
+    }
+
+    function renderBoss() {
+      const m = getMonthStr(), ws = realWorkouts().filter(w=>w.date && w.date.startsWith(m));
+      const cnt = ws.length, mins = ws.reduce((s,w)=>s+(Number(w.minutes)||0), 0);
+      const t = state.config.schoolTargets || { count: 150, minutes: 4500 };
+      const p1 = Math.min(100, Math.round((cnt / Math.max(1, t.count)) * 100));
+      const p2 = Math.min(100, Math.round((mins / Math.max(1, t.minutes)) * 100));
+      document.getElementById('school-month-hint').textContent = `${state.players.length} 位夥伴參與中`;
+      document.getElementById('boss-grid').innerHTML = `
+        <div class="boss-item"><div class="boss-row"><span>🎯 全校累計次數</span><span>${cnt} / ${t.count} 次 (${p1}%)</span></div><div class="boss-bar"><div class="boss-fill" style="width:${p1}%; background:linear-gradient(90deg,#ff8fa3,#ffd166);"></div></div></div>
+        <div class="boss-item"><div class="boss-row"><span>⏱️ 全校累計分鐘</span><span>${mins} / ${t.minutes} 分 (${p2}%)</span></div><div class="boss-bar"><div class="boss-fill" style="width:${p2}%; background:linear-gradient(90deg,#52c4a8,#72b6f5);"></div></div></div>`;
+    }
+
+    function renderPlayers() {
+      const rule = getWeeklyRule();
+      const ruleHearts = '💗'.repeat(Math.min(rule.targetCount, 5));
+      document.getElementById('week-rule-hint').textContent = `整體週達標：${ruleHearts}（${rule.targetCount}次）或 ▮ ${rule.targetMinutes} 分鐘`;
+      const groups = state.config.groups || DEFAULT_CONFIG.groups;
+      document.getElementById('group-filter-chips').innerHTML =
+        `<button class="chip grp ${state.filterGroup==='all'?'active':''}" data-fg="all">全部團體</button>` +
+        groups.map(g=>`<button class="chip grp ${state.filterGroup===g?'active':''}" data-fg="${esc(g)}">${esc(g)}</button>`).join('');
+
+      const list = state.filterGroup==='all' ? state.players : state.players.filter(p=>(p.groups||[]).includes(state.filterGroup));
+      const m = getMonthStr(), wk = getWeekKey();
+      document.getElementById('players-grid').innerHTML = list.map(p => {
+        const lv = getLv(getExp(p.id)), st = getMonthStats(p, m), wst = getWeekStatsForPlayer(p.id, wk), badges = getBadges(p.id), leave = getActiveLeave(p.id), idle = getIdleDays(p.id);
+        const stLabel = leave ? { cls:'leave', txt:'🎟️ 休息充電中' } : (idle===0 ? { cls:'', txt:'✅ 今日已動' } : (idle!==null && idle>=4 ? { cls:'sofa', txt:`🛋️ 休息 ${idle} 天` } : { cls:'', txt:'✨ 元氣準備中' }));
+
+        const maxHearts = Math.min(rule.targetCount, 5);
+        let heartsHtml = '';
+        for (let i = 0; i < maxHearts; i++) {
+          heartsHtml += `<span class="${i < wst.count ? '' : 'h-off'}">💗</span>`;
+        }
+        const minPct = Math.min(100, Math.round((wst.minutes / Math.max(1, rule.targetMinutes)) * 100));
+        const weekTip = `本週 ${wst.count}/${rule.targetCount} 次 · ${wst.minutes}/${rule.targetMinutes} 分鐘`;
+
+        return `<div class="player-card ${state.filterPlayer===p.id?'selected':''} ${state.meId===p.id?'is-me':''}" data-fp="${esc(p.id)}">
+          <div class="player-top">
+            <div class="avatar-box" style="background:${safeColor(p.color)};">${renderAv(p)}${leave?'<div class="leave-stamp"><span>休</span></div>':''}</div>
+            <div style="min-width:0; flex:1;"><div class="player-name">${esc(p.name)}</div><span class="lv-pill">Lv.${lv.lv} ${esc(lv.title)}</span></div>
+          </div>
+          <div class="group-tags">${(p.groups||[]).map(g=>`<span class="gtag">${esc(g)}</span>`).join('')}</div>
+          <div class="medal-strip">${badges.length ? badges.slice(0,5).map(b=>`<span class="medal-dot" title="${esc(b.title)}">${esc(b.badge)}</span>`).join('') : '<span style="font-size:10px; color:var(--muted);">尚無勳章</span>'}</div>
+
+          <div class="week-visual ${wst.passed?'pass':''}" title="${esc(weekTip)}" style="margin-bottom:6px;">
+            <span class="week-hearts">${heartsHtml}</span>
+            <div class="week-mini-wrap">
+              <div class="week-mini-bar"><div class="week-mini-fill" style="width:${minPct}%;"></div></div>
+              <span class="week-mini-txt">${wst.passed ? '✅' : `${wst.minutes}m`}</span>
+            </div>
+          </div>
+
+          <div class="hp-bar" style="height:6px; opacity:0.85;"><div class="hp-fill ${st.pct>=100?'done':''}" style="width:${Math.min(100,st.pct)}%;"></div></div>
+          <div class="hp-text" style="font-size:10px;"><span>個人月目標 ${st.actual}/${st.target}${st.unit}</span><span>${st.pct}%</span></div>
+
+          <div class="status-badge ${stLabel.cls}">${stLabel.txt}</div>
+        </div>`;
+      }).join('') || `<div class="empty-state" style="grid-column:1/-1;">這個小團體還沒有成員喔～</div>`;
+    }
+
+    function renderFeed() {
+      const list = document.getElementById('feed-list'), rule = getWeeklyRule();
+      document.getElementById('filter-chips').innerHTML =
+        `<button class="chip ${state.filterPlayer==='all'&&state.filterSport==='all'?'active':''}" data-clr="1">全部動態</button>` +
+        SPORTS.map(s=>`<button class="chip ${state.filterSport===s.id?'active':''}" data-fs="${s.id}">${s.icon} ${s.name}</button>`).join('');
+
+      let ae = document.activeElement, fState = (ae && ae.dataset && ae.dataset.draftW) ? { id: ae.dataset.draftW, s: ae.selectionStart, e: ae.selectionEnd } : null;
+      let items = state.workouts.slice();
+      if (state.filterPlayer!=='all') items = items.filter(w=>w.playerId===state.filterPlayer);
+      if (state.filterSport!=='all') items = items.filter(w=>!['leave_broadcast','quest_complete','lucky_draw'].includes(w.type) && w.sport===state.filterSport);
+      if (!items.length) { list.innerHTML = `<div class="empty-state">🌼 還沒有運動紀錄，按右下角「+ 記錄運動」搶頭香吧！</div>`; return; }
+
+      const cMap = {}; state.comments.forEach(c => { if(!cMap[c.workoutId]) cMap[c.workoutId]=[]; cMap[c.workoutId].push(c); });
+      list.innerHTML = items.map(w => {
+        const p = state.players.find(x=>x.id===w.playerId) || { name:'夥伴', avatar:'🌸', color:'#ff8fa3' };
+        const isSys = ['leave_broadcast','quest_complete','lucky_draw'].includes(w.type);
+        const sp = SPORT_MAP[w.sport] || SPORT_MAP.custom;
+        const spName = w.sport==='custom' && w.customSportName ? w.customSportName : sp.name;
+        const mood = w.mood ? MOOD_MAP[w.mood] : null;
+        const medals = getBadges(w.playerId);
+        const mins = Number(w.minutes)||0;
+        const rHtml = (state.config.reactions||[]).map(r => `<button type="button" class="react-btn ${r.kind==='fun'?'fun':'praise'}" data-rw="${esc(w.id)}" data-rk="${esc(r.key)}"><span>${esc(r.emoji)}</span><span>${esc(r.label)}</span><span class="r-count">${Number((w.reactions&&w.reactions[r.key])||0)+Number((state.pendingReactions[w.id]&&state.pendingReactions[w.id][r.key])||0)}</span></button>`).join('');
+        const cHtml = (cMap[w.id]||[]).map(c => { const cp = state.players.find(x=>x.id===c.playerId)||{name:'?',avatar:'😊'}; return `<div class="comment-item"><span>${esc(cp.avatar)}</span><div class="comment-body"><span class="comment-name">${esc(cp.name)}</span>${esc(c.text)}</div>${c.playerId===state.meId?`<button class="btn btn-xs btn-soft" data-dc="${esc(c.id)}">✕</button>`:''}</div>`; }).join('');
+        const photo = safePhoto(w.photoData);
+        return `<article class="workout-card ${w.type==='leave_broadcast'?'broadcast':''} ${w.type==='lucky_draw'||w.type==='quest_complete'?'lucky':''}">
+          <div class="wc-head">
+            <div class="wc-author">
+              <div class="avatar-box sm" style="background:${safeColor(p.color)};">${renderAv(p)}</div>
+              <div>
+                <div class="wc-name-line"><span>${esc(p.name)}</span><span>${medals.slice(0,3).map(b=>esc(b.badge)).join('')}</span></div>
+                <div class="wc-time">${esc(w.date||'')} · ${formatTs(w.createdAt)}</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:4px; align-items:center;">
+              ${w.exp?`<span class="exp-pill">+${w.exp} EXP</span>`:''}
+              ${(!isSys && w.playerId===state.meId)?`<button class="btn btn-xs btn-soft" data-ew="${esc(w.id)}">✏️</button><button class="btn btn-xs btn-soft" data-dw="${esc(w.id)}">🗑️</button>`:''}
+            </div>
+          </div>
+          ${!isSys ? `<div class="wc-stats">
+            <span class="stat-badge sport">${sp.icon} ${esc(spName)} ${mins} 分</span>
+            ${mins>=rule.recSingleMin?`<span class="stat-badge m30">🏅 滿${rule.recSingleMin}分</span>`:''}
+            ${Number(w.distance)>0?`<span class="stat-badge">📏 ${w.distance} km</span>`:''}
+            ${w.tag?`<span class="stat-badge">🏷️ ${esc(w.tag)}</span>`:''}
+            ${mood?`<span class="stat-badge mood">${mood.icon} ${mood.label}</span>`:''}
+            ${w.aiVerified?`<span class="stat-badge ai">✅ 截圖認證</span>`:''}
+          </div>`:''}
+          ${w.note?`<div class="wc-note">${esc(w.note)}</div>`:''}
+          ${photo?`<img class="wc-photo" src="${photo}" data-zoom="${esc(w.id)}" loading="lazy" />`:''}
+          <div class="reactions-wrap">${rHtml}</div>
+          <div class="comments-box">${cHtml}<form class="comment-form" data-cf="${esc(w.id)}"><input type="text" maxlength="120" placeholder="留言鼓勵一下～" value="${esc(state.draftComments[w.id]||'')}" data-draft-w="${esc(w.id)}" /><button type="submit" class="btn btn-xs btn-sky">送出</button></form></div>
+        </article>`;
+      }).join('');
+      if (fState) { const el = list.querySelector(`[data-draft-w="${CSS.escape(fState.id)}"]`); if (el) { el.focus({preventScroll:true}); try{el.setSelectionRange(fState.s, fState.e);}catch(e){} } }
+    }
+
+    function getDexPool() {
+      return (state.config.dexItems && state.config.dexItems.length) ? state.config.dexItems : DEFAULT_DEX_ITEMS;
+    }
+
+    function renderDex() {
+      const me = state.players.find(p => p.id === state.meId); if (!me) return;
+      const pool = getDexPool();
+      const myDex = me.dex || {};
+      const ownedTypes = pool.filter(it => (myDex[it.id] || 0) > 0).length;
+      document.getElementById('dex-progress-txt').textContent = `已收集 ${ownedTypes} / ${pool.length} 種`;
+
+      const totalMins = realWorkouts().filter(w => w.playerId === me.id).reduce((s, w) => s + (Number(w.minutes) || 0), 0);
+      const earnedSeeds = Math.floor(totalMins / 60);
+      const usedSeeds = Number(me.usedSeeds) || 0;
+      const availSeeds = Math.max(0, earnedSeeds - usedSeeds);
+      const curProgress = totalMins % 60;
+      const stageIcon = curProgress >= 50 ? '🌿' : (curProgress >= 20 ? '🌱' : '🌰');
+
+      const wk = getWeekKey(), wst = getWeekStatsForPlayer(me.id, wk);
+      const claimedWks = me.goldSeedClaimedWeeks || [];
+      const canClaimGold = wst.passed && !claimedWks.includes(wk);
+
+      document.getElementById('dex-seed-status').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+          <span style="font-size:13.5px; font-weight:900;">${stageIcon} 下一顆花苗成長中：${curProgress} / 60 分</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btn-hatch-normal" class="btn btn-xs btn-mint" ${availSeeds>0?'':'disabled'}>🥚 孵普通花苗 (${availSeeds})</button>
+            <button type="button" id="btn-hatch-gold" class="btn btn-xs btn-lemon" ${canClaimGold?'':'disabled'}>${claimedWks.includes(wk)?'✅ 本週金苗已領':(wst.passed?'✨ 領週達標金苗！':'🔒 週達標送金苗')}</button>
+          </div>
+        </div>
+        <div class="hp-bar" style="height:8px;"><div class="hp-fill" style="width:${Math.round((curProgress/60)*100)}%;"></div></div>
+      `;
+
+      const groups = [
+        { key: 'N',   title: '一般 (N)',   desc: '日常隨手打卡就有機會遇見', cls: 'N' },
+        { key: 'R',   title: '罕見 (R)',   desc: '努力累積運動分鐘數孵出來', cls: 'R' },
+        { key: 'SSR', title: '稀有 (SSR)', desc: '每週達標（3次或150分）送保底金苗！', cls: 'SSR' }
+      ];
+      document.getElementById('dex-sections').innerHTML = groups.map(g => {
+        const items = pool.filter(it => (it.rarity || 'N') === g.key);
+        if (!items.length) return '';
+        return `
+          <div class="dex-section-title">
+            <span class="dex-rarity-pill ${g.cls}">${g.title}</span>
+            <span style="font-size:11.5px; color:var(--muted); font-weight:500;">${g.desc}</span>
+          </div>
+          <div class="dex-grid">
+            ${items.map(it => {
+              const cnt = Number(myDex[it.id]) || 0;
+              const owned = cnt > 0;
+              const media = (owned && it.gif)
+                ? `<img src="${esc(it.gif)}" alt="${esc(it.name)}" onerror="this.outerHTML='<span>${esc(it.emoji||'✨')}</span>'" />`
+                : `<span>${esc(it.emoji || '✨')}</span>`;
+              return `<div class="dex-card ${owned?'owned':'locked'} ${g.cls}">
+                ${owned ? `<span class="dex-count">×${cnt}</span>` : ''}
+                <div class="dex-media" style="background:${safeColor(it.bg||'#f5f2f7')};">${media}</div>
+                <div class="dex-name">${owned ? esc(it.name) : '？？？'}</div>
+                <div class="dex-desc">${owned ? esc(it.desc||'') : '運動孵苗或週達標解鎖'}</div>
+              </div>`;
+            }).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+function getLotteryQualifiedPlayers(m) {
+      const mode = document.getElementById('lottery-mode').value || 'week';
+      const minW = Math.max(1, Number(document.getElementById('lottery-min-weeks').value) || 2);
+      return state.players.filter(p => {
+        const st = getMonthStats(p, m);
+        return mode === 'week' ? st.passedWeeks >= minW : st.pct >= 100;
+      });
+    }
+
+    function getFilteredAnalyticsWorkouts() {
+      const m = state.selectedBoardMonth || getMonthStr();
+      return realWorkouts().filter(w => {
+        if (!w.date || !w.date.startsWith(m)) return false;
+        if (state.anaPlayer !== 'all' && w.playerId !== state.anaPlayer) return false;
+        if (state.anaGroup !== 'all') {
+          const p = state.players.find(x => x.id === w.playerId);
+          if (!p || !(p.groups || []).includes(state.anaGroup)) return false;
+        }
+        return true;
+      }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    }
+
+    function renderAnalyticsAndCharts() {
+      const gs = state.config.groups || DEFAULT_CONFIG.groups;
+      const gSel = document.getElementById('ana-group');
+      const pSel = document.getElementById('ana-player');
+      gSel.innerHTML = `<option value="all">全部團體</option>` + gs.map(g => `<option value="${esc(g)}" ${state.anaGroup===g?'selected':''}>${esc(g)}</option>`).join('');
+      pSel.innerHTML = `<option value="all">全部成員</option>` + state.players.map(p => `<option value="${esc(p.id)}" ${state.anaPlayer===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
+
+      const rule = getWeeklyRule();
+      const ws = getFilteredAnalyticsWorkouts();
+      const totalMin = ws.reduce((s, w) => s + (Number(w.minutes) || 0), 0);
+      const totalDist = Math.round(ws.reduce((s, w) => s + (Number(w.distance) || 0), 0) * 10) / 10;
+      const m30Cnt = ws.filter(w => (Number(w.minutes) || 0) >= rule.recSingleMin).length;
+      const avgMin = ws.length ? Math.round(totalMin / ws.length) : 0;
+
+      document.getElementById('ana-kpis').innerHTML = `
+        <div class="kpi-card"><div class="kpi-val">${ws.length}</div><div class="kpi-lbl">總打卡次數</div></div>
+        <div class="kpi-card"><div class="kpi-val">${totalMin}</div><div class="kpi-lbl">總運動分鐘</div></div>
+        <div class="kpi-card"><div class="kpi-val">${avgMin}</div><div class="kpi-lbl">平均單次分鐘</div></div>
+        <div class="kpi-card"><div class="kpi-val">${m30Cnt}</div><div class="kpi-lbl">滿${rule.recSingleMin}分次數</div></div>
+        <div class="kpi-card"><div class="kpi-val">${totalDist}</div><div class="kpi-lbl">總距離 (km)</div></div>
+      `;
+
+      document.getElementById('ana-table-body').innerHTML = ws.length ? ws.map(w => {
+        const p = state.players.find(x => x.id === w.playerId) || { name: '未知', groups: [] };
+        const sp = SPORT_MAP[w.sport] || SPORT_MAP.custom;
+        const spName = w.sport === 'custom' && w.customSportName ? w.customSportName : sp.name;
+        const mins = Number(w.minutes) || 0;
+        const wk = getWeekKeyFromDateStr(w.date);
+        return `<tr>
+          <td>${esc(w.date||'')}</td>
+          <td>${esc(wk)}</td>
+          <td><b>${esc(p.name)}</b></td>
+          <td>${esc((p.groups||[]).join('、'))}</td>
+          <td>${sp.icon} ${esc(spName)}</td>
+          <td>${mins} 分</td>
+          <td>${mins>=rule.recSingleMin ? `🏅 ≥${rule.recSingleMin}分` : '🌱 輕運動'}</td>
+          <td>${Number(w.distance)>0 ? `${w.distance} km` : '-'}</td>
+          <td>${w.aiVerified ? '✅ AI' : '-'}</td>
+          <td style="max-width:180px; white-space:normal;">${esc(w.note||'')}</td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:18px;">此篩選條件下尚無運動紀錄</td></tr>`;
+
+      if (typeof Chart === 'undefined') return;
+
+      const sportMins = {};
+      ws.forEach(w => {
+        const sp = SPORT_MAP[w.sport] || SPORT_MAP.custom;
+        const label = w.sport === 'custom' && w.customSportName ? w.customSportName : sp.name;
+        sportMins[label] = (sportMins[label] || 0) + (Number(w.minutes) || 0);
+      });
+      if (charts.sport) charts.sport.destroy();
+      charts.sport = new Chart(document.getElementById('chart-sport'), {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(sportMins),
+          datasets: [{ data: Object.values(sportMins), backgroundColor: ['#ff8fa3','#52c4a8','#ffd166','#72b6f5','#a992fa','#ffb4a2','#90e0ef'] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+
+      const weekMins = {};
+      ws.forEach(w => { const wk = getWeekKeyFromDateStr(w.date); weekMins[wk] = (weekMins[wk] || 0) + (Number(w.minutes) || 0); });
+      const wKeys = Object.keys(weekMins).sort();
+      if (charts.week) charts.week.destroy();
+      charts.week = new Chart(document.getElementById('chart-week'), {
+        type: 'bar',
+        data: {
+          labels: wKeys,
+          datasets: [{ label: '總運動分鐘', data: wKeys.map(k => weekMins[k]), backgroundColor: '#52c4a8', borderRadius: 8 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+      });
+
+      const m = state.selectedBoardMonth || getMonthStr();
+      const gAvgData = gs.map(g => {
+        const members = state.players.filter(p => (p.groups || []).includes(g));
+        if (!members.length) return 0;
+        const sumMin = members.reduce((s, p) => s + getMonthStats(p, m).minutes, 0);
+        return Math.round(sumMin / members.length);
+      });
+      if (charts.group) charts.group.destroy();
+      charts.group = new Chart(document.getElementById('chart-group'), {
+        type: 'bar',
+        data: {
+          labels: gs,
+          datasets: [{ label: '平均分鐘 / 人', data: gAvgData, backgroundColor: '#72b6f5', borderRadius: 8 }]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { beginAtZero: true } } }
+      });
+    }
+
+    function downloadCsv(filename, headers, rows) {
+      const escapeCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = '\uFEFF' + [headers.map(escapeCsv).join(','), ...rows.map(r => r.map(escapeCsv).join(','))].join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+    }
+
+    function exportDetailCsv() {
+      const m = state.selectedBoardMonth || getMonthStr();
+      const rule = getWeeklyRule();
+      const ws = getFilteredAnalyticsWorkouts();
+      const rows = ws.map(w => {
+        const p = state.players.find(x => x.id === w.playerId) || { name: '未知', groups: [] };
+        const sp = SPORT_MAP[w.sport] || SPORT_MAP.custom;
+        const spName = w.sport === 'custom' && w.customSportName ? w.customSportName : sp.name;
+        const mins = Number(w.minutes) || 0;
+        return [w.date, getWeekKeyFromDateStr(w.date), p.name, (p.groups||[]).join('／'), spName, mins, mins >= rule.recSingleMin ? '是' : '否', w.distance || 0, w.aiVerified ? '是' : '否', w.note || '', w.exp || 0];
+      });
+      downloadCsv(`校園運動明細_${m}.csv`, ['日期','週別','姓名','所屬小團體','運動項目','分鐘數',`單次滿${rule.recSingleMin}分`,'距離(km)','AI截圖認證','心得','EXP'], rows);
+      toast('已下載明細 CSV（可用 Excel / 試算表開啟）');
+    }
+
+    function exportSummaryCsv() {
+      const m = state.selectedBoardMonth || getMonthStr();
+      const rule = getWeeklyRule();
+      const rows = state.players.map(p => {
+        const st = getMonthStats(p, m);
+        const avgMin = st.count ? Math.round(st.minutes / st.count) : 0;
+        return [m, p.name, (p.groups||[]).join('／'), st.count, st.minutes, avgMin, st.totalKm, st.passedWeeks, `${st.target}${st.unit}`, `${st.actual}${st.unit}`, `${st.pct}%`];
+      });
+      downloadCsv(`校園個人彙總_${m}.csv`, ['月份','姓名','所屬小團體','本月總次數','本月總分鐘','平均單次分鐘','本月總距離(km)',`達標週數(${rule.targetCount}次或${rule.targetMinutes}分)`,'個人月目標','月實際完成','月目標達成率'], rows);
+      toast('已下載個人彙總 CSV（可用 Excel / 試算表開啟）');
+    }
+
+    function renderBoard() {
+      const m = state.selectedBoardMonth || getMonthStr();
+      document.getElementById('board-month').value = m;
+      const stats = state.players.map(p => ({ p, st: getMonthStats(p, m) }));
+      const mode = document.getElementById('lottery-mode').value;
+      document.getElementById('lottery-week-min-wrap').classList.toggle('hidden', mode !== 'week');
+      const qualified = getLotteryQualifiedPlayers(m);
+      document.getElementById('lottery-count').textContent = qualified.length;
+      const mDraws = state.draws.filter(d=>d.month===m);
+      document.getElementById('lottery-history').innerHTML = mDraws.length ? `本月已抽出：${mDraws.map(d=>`🎉 ${esc(d.playerName)}`).join('、')}` : '';
+
+      const gs = state.config.groups || DEFAULT_CONFIG.groups;
+      const gRows = gs.map(g => {
+        const ms = stats.filter(x => (x.p.groups||[]).includes(g));
+        const avg = ms.length ? Math.round(ms.reduce((s,x)=>s+Math.min(100,x.st.pct),0)/ms.length) : 0;
+        return { g, count: ms.length, avg };
+      }).sort((a,b)=>b.avg-a.avg);
+      document.getElementById('group-rank-list').innerHTML = gRows.map((r,i)=>`<div class="rank-row"><div class="rank-num">${i+1}</div><div style="flex:1;"><div style="display:flex; justify-content:space-between; font-weight:700; font-size:14px;"><span>${esc(r.g)} (${r.count} 人)</span><span>平均達標 ${r.avg}%</span></div><div class="hp-bar"><div class="hp-fill ${r.avg>=100?'done':''}" style="width:${r.avg}%;"></div></div></div></div>`).join('');
+
+      document.getElementById('leaderboard-list').innerHTML = stats.sort((a,b)=>b.st.pct-a.st.pct).map((r,i)=>`<div class="rank-row"><div class="rank-num">${i+1}</div><div class="avatar-box sm" style="background:${safeColor(r.p.color)};">${renderAv(r.p)}</div><div style="flex:1;"><div style="display:flex; justify-content:space-between; font-weight:700; font-size:14px; gap:8px; flex-wrap:wrap;"><span>${esc(r.p.name)} <span style="font-size:11.5px; color:#1f7a64;">(本月達標 ${r.st.passedWeeks} 週)</span></span><span>${r.st.actual}/${r.st.target}${r.st.unit} (${r.st.pct}%)</span></div><div class="hp-bar"><div class="hp-fill ${r.st.pct>=100?'done':''}" style="width:${Math.min(100,r.st.pct)}%;"></div></div></div></div>`).join('');
+
+      document.getElementById('debt-group-filter').innerHTML = `<button class="chip grp ${state.debtGroupFilter==='all'?'active':''}" data-dg="all">全部團體</button>` + gs.map(g=>`<button class="chip grp ${state.debtGroupFilter===g?'active':''}" data-dg="${esc(g)}">${esc(g)}</button>`).join('');
+      const ds = state.debtGroupFilter==='all' ? state.debts : state.debts.filter(d => { const p = state.players.find(x=>x.id===d.playerId); return p && (p.groups||[]).includes(state.debtGroupFilter); });
+      document.getElementById('debt-list').innerHTML = ds.length ? ds.map(d => {
+        const p = state.players.find(x=>x.id===d.playerId) || { name:'夥伴', groups:[] };
+        return `<div class="debt-row ${d.settled?'settled':''}"><div><b>${esc(p.name)}</b>｜${esc(d.month)}<div style="font-size:12px; color:var(--muted);">目標 ${esc(d.goal)}，實得 ${esc(d.actual)}</div></div><div style="display:flex; gap:6px;"><button class="btn btn-xs ${d.settled?'btn-soft':'btn-mint'}" data-td="${esc(d.id)}" data-ns="${d.settled?'0':'1'}">${d.settled?'復原':'✅ 已請客銷帳'}</button><button class="btn btn-xs btn-soft" data-dd="${esc(d.id)}">🗑️</button></div></div>`;
+      }).join('') : `<div class="empty-state" style="padding:16px;">目前沒有待請客名單，大家都很棒 ✨</div>`;
+
+      renderAnalyticsAndCharts();
+    }
+
+    function renderSettings() {
+      const lp = document.getElementById('settings-lock-panel'), cw = document.getElementById('settings-content');
+      if (!state.adminUnlocked) { lp.classList.remove('hidden'); cw.classList.add('hidden'); return; }
+      lp.classList.add('hidden'); cw.classList.remove('hidden');
+      document.getElementById('set-title').value = state.config.siteTitle || '';
+      document.getElementById('set-passcode').value = state.config.passcode || '';
+      document.getElementById('set-admin-passcode').value = state.config.adminPasscode || '8888';
+      document.getElementById('set-gemini-key').value = state.config.geminiApiKey || '';
+      document.getElementById('set-week-count').value = state.config.weeklyTargetCount || 3;
+      document.getElementById('set-week-min').value = state.config.weeklyTargetMinutes || 150;
+      document.getElementById('set-rec-min').value = state.config.recommendedSingleMinutes || 30;
+      document.getElementById('set-school-count').value = (state.config.schoolTargets&&state.config.schoolTargets.count)||150;
+      document.getElementById('set-school-min').value = (state.config.schoolTargets&&state.config.schoolTargets.minutes)||4500;
+      document.getElementById('set-groups').value = (state.config.groups||DEFAULT_CONFIG.groups).join('\n');
+      document.getElementById('set-excuses').value = (state.config.excuses||[]).join('\n');
+
+      const pool = state.config.questPool || [];
+      document.getElementById('set-quest-pool').innerHTML = pool.map((q,i)=>`<div class="quest-pool-row"><span>${esc(q.badge||'🌸')} <b>${esc(q.title)}</b></span><div style="display:flex; gap:4px;"><button class="btn btn-xs btn-lemon" data-aq="${i}">設為本週</button><button class="btn btn-xs btn-soft" data-dq="${i}">🗑️</button></div></div>`).join('');
+
+      const wk = getWeekKey(), curQ = state.weeklyQuests.find(x => x.id === wk || x.weekKey === wk);
+      const claimersWrap = document.getElementById('set-quest-claimers');
+      const addSel = document.getElementById('admin-quest-player');
+      if (!curQ) {
+        claimersWrap.innerHTML = `<span style="font-size:12.5px; color:var(--muted);">本週尚未設定特別任務</span>`;
+        addSel.innerHTML = `<option value="">無本週任務</option>`;
+      } else {
+        const doneList = curQ.completedBy || [];
+        const doneIds = new Set(doneList.map(c => c.playerId));
+        claimersWrap.innerHTML = doneList.length
+          ? doneList.map(c => {
+              const p = state.players.find(x => x.id === c.playerId);
+              return `<span class="claimer-chip" style="display:inline-flex; align-items:center; gap:5px;">
+                ${esc(curQ.badge||'🌸')} ${esc(p ? p.name : '已移除成員')}
+                <button type="button" class="btn btn-xs btn-soft" data-revq="${esc(c.playerId)}" style="padding:1px 6px; font-size:11px; color:#d6456b;">✕</button>
+              </span>`;
+            }).join('')
+          : `<span style="font-size:12.5px; color:var(--muted);">目前還沒有人達成喔～</span>`;
+        const notDone = state.players.filter(p => !doneIds.has(p.id));
+        addSel.innerHTML = notDone.length
+          ? notDone.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')
+          : `<option value="">全員已達成 ✨</option>`;
+      }
+
+      const gs = state.config.groups || DEFAULT_CONFIG.groups;
+      document.getElementById('set-players-wrap').innerHTML = state.players.map((p,i) => {
+        const curImg = state.pendingAvatarImgs[p.id] !== undefined ? state.pendingAvatarImgs[p.id] : (p.avatarImg||'');
+        return `<div class="player-edit-box" data-pe="${esc(p.id)}" data-po="${p.order||i+1}">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+            <div class="avatar-box sm" style="background:${safeColor(p.color)};" id="pe-prev-${esc(p.id)}">${safePhoto(curImg)?`<img src="${safePhoto(curImg)}" />`:esc(p.avatar||'🌸')}</div>
+            <b>成員 ${i+1}</b>
+            <label class="btn btn-xs btn-sky" style="margin:0; cursor:pointer;">📷 頭像<input type="file" accept="image/*" class="pe-af hidden" data-pid="${esc(p.id)}" /></label>
+            <button type="button" class="btn btn-xs btn-soft" data-dp="${esc(p.id)}" style="margin-left:auto;">🗑️ 移除</button>
+          </div>
+          <div class="setting-grid">
+            <div><label class="field-label">暱稱</label><input class="pe-name" value="${esc(p.name)}" /></div>
+            <div class="two-col">
+              <div><label class="field-label">Emoji</label><select class="pe-av">${AVATAR_CHOICES.map(a=>`<option ${p.avatar===a?'selected':''}>${a}</option>`).join('')}</select></div>
+              <div><label class="field-label">代表色</label><input class="pe-col" type="color" value="${safeColor(p.color)}" style="height:42px; padding:3px;" /></div>
+            </div>
+            <div><label class="field-label">本月目標類型</label><select class="pe-gt"><option value="count" ${p.goalType==='count'?'selected':''}>次數</option><option value="minutes" ${p.goalType==='minutes'?'selected':''}>分鐘</option><option value="totalKm" ${p.goalType==='totalKm'?'selected':''}>里程 km</option></select></div>
+            <div><label class="field-label">目標數值</label><input class="pe-gv" type="number" min="1" value="${p.goalTarget||8}" /></div>
+            <div><label class="field-label">個人 4 碼 PIN 碼</label><input class="pe-pin" type="text" inputmode="numeric" maxlength="4" placeholder="留空表示未設" value="${esc(p.pin||'')}" /></div>
+          </div>
+          <div style="margin-top:8px;"><label class="field-label">所屬小團體（可複選）</label><div class="group-check-wrap">${gs.map(g=>{const on=(p.groups||[]).includes(g); return `<label class="group-check ${on?'on':''}"><input type="checkbox" class="pe-grp" value="${esc(g)}" ${on?'checked':''} />${esc(g)}</label>`;}).join('')}</div></div>
+        </div>`;
+      }).join('');
+
+      const dPool = getDexPool();
+      document.getElementById('set-dex-list').innerHTML = dPool.map((it, i) => `
+        <div class="quest-pool-row">
+          <span><span class="dex-rarity-pill ${esc(it.rarity||'N')}">${esc(it.rarity||'N')}</span> ${esc(it.emoji||'✨')} <b>${esc(it.name)}</b> ${it.gif?`<small style="color:var(--muted);">(${esc(it.gif)})</small>`:''}</span>
+          <button type="button" class="btn btn-xs btn-soft" data-deldex="${i}">🗑️</button>
+        </div>`).join('');
+
+      document.getElementById('set-reactions-wrap').innerHTML = (state.config.reactions||[]).map(r=>`<div class="reaction-edit-row" data-rk="${esc(r.key)}"><input class="re-e" value="${esc(r.emoji)}" style="text-align:center;" /><input class="re-l" value="${esc(r.label)}" /><select class="re-k"><option value="praise" ${r.kind!=='fun'?'selected':''}>鼓勵</option><option value="fun" ${r.kind==='fun'?'selected':''}>俏皮</option></select></div>`).join('');
+    }
+
+    function renderAll() {
+      renderGate(); if (!state.unlocked || !state.players.find(p=>p.id===state.meId)) return;
+      renderHeader(); renderWeeklyQuest(); renderBoss(); renderPlayers(); renderFeed();
+      if (state.activeTab==='dex') renderDex();
+      if (state.activeTab==='board') renderBoard();
+      if (state.activeTab==='settings') renderSettings();
+    }
+
+    function renderWorkoutFormUI() {
+      document.getElementById('sport-grid').innerHTML = SPORTS.map(s=>`<button type="button" class="sport-opt ${state.formSport===s.id?'active':''}" data-sport="${s.id}"><span class="ico">${s.icon}</span><span>${s.name}</span></button>`).join('');
+      document.getElementById('wf-custom-sport-wrap').classList.toggle('hidden', state.formSport!=='custom');
+      document.getElementById('wf-moods').innerHTML = MOODS.map(m=>`<button type="button" class="sel-chip ${state.formMood===m.id?'active':''}" data-mood="${m.id}">${m.icon} ${m.label}</button>`).join('');
+      const exp = calcExp({ minutes: document.getElementById('wf-min').value, note: document.getElementById('wf-note').value, hasPhoto: Boolean(state.formPhoto), aiVerified: state.formAiVerified });
+      document.getElementById('wf-submit').textContent = `${state.editingId?'💾 儲存修改':'送出打卡 ✨'} (+${exp} EXP)`;
+    }
+
+    function openWorkoutModal(w = null) {
+      state.editingId = w ? w.id : null; state.formSport = w ? (w.sport||'run') : 'run'; state.formMood = w ? (w.mood||'') : '';
+      state.formPhoto = w ? safePhoto(w.photoData) : ''; state.formAiVerified = w ? Boolean(w.aiVerified) : false;
+      document.getElementById('wf-photo').value = '';
+      document.getElementById('wf-ai-status').textContent = '有截圖會自動掛上「✅ 截圖認證」並多送 +10 EXP！';
+      document.getElementById('wf-date').value = w ? w.date : getLocalDateStr();
+      document.getElementById('wf-min').value = w ? w.minutes : '';
+      document.getElementById('wf-dist').value = w ? (w.distance||'') : '';
+      document.getElementById('wf-custom-sport').value = w ? (w.customSportName||'') : '';
+      document.getElementById('wf-custom-tag').value = w ? (w.tag||'') : '';
+      document.getElementById('wf-note').value = w ? (w.note||'') : '';
+      document.getElementById('wf-photo-preview').classList.toggle('hidden', !state.formPhoto);
+      if (state.formPhoto) document.getElementById('wf-photo-img').src = state.formPhoto;
+      renderWorkoutFormUI(); document.getElementById('modal-workout').classList.remove('hidden');
+    }
+
+    function openJoinModal() {
+      state.joinAvatarImg = '';
+      document.getElementById('jf-name').value = '';
+      document.getElementById('jf-pin').value = '';
+      document.getElementById('jf-avatar').innerHTML = AVATAR_CHOICES.map(a=>`<option>${a}</option>`).join('');
+      const gs = state.config.groups || DEFAULT_CONFIG.groups;
+      document.getElementById('jf-groups').innerHTML = gs.map(g=>`<label class="group-check"><input type="checkbox" class="jf-grp" value="${esc(g)}" />${esc(g)}</label>`).join('');
+      document.getElementById('modal-join').classList.remove('hidden');
+    }
+
+    function switchTab(t) {
+      state.activeTab = t;
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===t));
+      ['hall','dex','board','settings'].forEach(k=>document.getElementById(`view-${k}`).classList.toggle('hidden', k!==t));
+      if (t==='dex') renderDex();
+      if (t==='board') renderBoard();
+      if (t==='settings') renderSettings();
+    }
+
+    function bindEvents() {
+      const doPass = () => {
+        const v = document.getElementById('pass-input').value.trim();
+        if (v === String(state.config.passcode)) { SFX.ok(); localStorage.setItem(LS.pass, v); document.getElementById('pass-err').textContent=''; renderAll(); }
+        else { SFX.err(); document.getElementById('pass-err').textContent = '密碼不太對喔，再試一次～'; }
+      };
+      document.getElementById('btn-enter-pass').addEventListener('click', doPass);
+      document.getElementById('pass-input').addEventListener('keydown', e=>{if(e.key==='Enter')doPass();});
+
+      let pendingPickId = null;
+      const enterAsPlayer = (pid) => {
+        SFX.pop(3); state.meId = pid; localStorage.setItem(LS.player, pid);
+        document.getElementById('modal-pin').classList.add('hidden'); renderAll();
+      };
+      document.getElementById('gate-char-grid').addEventListener('click', e => {
+        const j = e.target.closest('#btn-open-join'); if (j) { openJoinModal(); return; }
+        const b = e.target.closest('[data-pick]'); if (!b) return;
+        const pid = b.dataset.pick, p = state.players.find(x => x.id === pid);
+        if (!p) return;
+        if (p.pin && String(p.pin).trim() !== '') {
+          pendingPickId = pid;
+          document.getElementById('pin-modal-title').textContent = `Hi ${p.name}，請輸入 PIN 碼`;
+          document.getElementById('pin-verify-input').value = '';
+          document.getElementById('pin-verify-err').textContent = '';
+          document.getElementById('modal-pin').classList.remove('hidden');
+          setTimeout(() => document.getElementById('pin-verify-input').focus(), 80);
+        } else {
+          enterAsPlayer(pid);
+        }
+      });
+      const checkPin = () => {
+        const p = state.players.find(x => x.id === pendingPickId); if (!p) return;
+        const val = document.getElementById('pin-verify-input').value.trim();
+        if (val === String(p.pin).trim()) enterAsPlayer(p.id);
+        else { SFX.err(); document.getElementById('pin-verify-err').textContent = 'PIN 碼不太對喔，忘記可請管理員幫忙查～'; }
+      };
+      document.getElementById('btn-verify-pin').addEventListener('click', checkPin);
+      document.getElementById('pin-verify-input').addEventListener('keydown', e => { if (e.key === 'Enter') checkPin(); });
+
+      document.getElementById('jf-avatar-file').addEventListener('change', async e => {
+        const f = e.target.files[0]; if (!f) return;
+        try { state.joinAvatarImg = await compressImg(f, 160, 0.78, true); toast('頭像照片已準備好 ✨'); } catch(err) { toast(err.message); }
+      });
+      document.getElementById('join-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const name = document.getElementById('jf-name').value.trim(); if (!name) return;
+        const groups = [...document.querySelectorAll('.jf-grp:checked')].map(c=>c.value);
+        const newP = {
+          id: 'p_' + Date.now(), order: state.players.length + 1, name,
+          avatar: document.getElementById('jf-avatar').value || '🌸',
+          avatarImg: state.joinAvatarImg || '', color: safeColor(document.getElementById('jf-color').value),
+          groups, goalType: document.getElementById('jf-gtype').value, goalTarget: Math.max(1, Number(document.getElementById('jf-gtarget').value)||8),
+          pin: (document.getElementById('jf-pin').value || '').trim()
+        };
+        await Backend.addPlayer(newP);
+        state.meId = newP.id; localStorage.setItem(LS.player, newP.id);
+        document.getElementById('modal-join').classList.add('hidden');
+        SFX.ok(); toast(`歡迎加入，${name}！`); renderAll();
+      });
+
+      const doAdmin = () => {
+        if (document.getElementById('admin-pass-input').value.trim() === String(state.config.adminPasscode||'8888')) {
+          SFX.ok(); state.adminUnlocked = true; sessionStorage.setItem(SS.adminOk, '1');
+          document.getElementById('admin-pass-input').value=''; document.getElementById('admin-pass-err').textContent=''; renderSettings();
+        } else { SFX.err(); document.getElementById('admin-pass-err').textContent='管理員密碼錯誤喔'; }
+      };
+      document.getElementById('btn-unlock-admin').addEventListener('click', doAdmin);
+      document.getElementById('admin-pass-input').addEventListener('keydown', e=>{if(e.key==='Enter')doAdmin();});
+      document.getElementById('btn-lock-admin').addEventListener('click', ()=>{ state.adminUnlocked=false; sessionStorage.removeItem(SS.adminOk); renderSettings(); toast('已鎖定管理設定'); });
+
+      document.getElementById('btn-me-switch').addEventListener('click', ()=>{ state.meId=null; localStorage.removeItem(LS.player); renderGate(); });
+      document.getElementById('btn-sound').addEventListener('click', ()=>{ SFX.muted=!SFX.muted; localStorage.setItem(LS.muted, SFX.muted?'1':'0'); document.getElementById('btn-sound').textContent=SFX.muted?'🔇':'🔊'; });
+      document.getElementById('btn-lock').addEventListener('click', ()=>{ localStorage.removeItem(LS.pass); renderGate(); });
+      document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click', ()=>switchTab(b.dataset.tab)));
+      document.getElementById('fab-checkin').addEventListener('click', ()=>openWorkoutModal());
+      document.getElementById('btn-top-checkin').addEventListener('click', ()=>openWorkoutModal());
+
+      document.getElementById('btn-open-leave').addEventListener('click', () => {
+        const m = getMonthStr(), key = `${state.meId}_${m}`, ex = state.leaves.find(l=>l.id===key), today = getLocalDateStr();
+        document.getElementById('leave-body').innerHTML = ex
+          ? `<div style="text-align:center;"><p>本月已申請休息卡（${esc(ex.startDate)}～${esc(ex.endDate)}）</p><button id="btn-cancel-leave" data-lid="${esc(key)}" class="btn btn-soft">取消休息卡</button></div>`
+          : `<p style="font-size:13px; color:var(--muted);">每月 1 張，休息期間頭像會蓋上可愛的「休」字。</p><div class="days-grid" style="margin-bottom:10px;"><button type="button" class="day-btn active" data-ld="2">2 天</button><button type="button" class="day-btn" data-ld="3">3 天</button><button type="button" class="day-btn" data-ld="5">5 天</button></div><input id="leave-reason" placeholder="想說的話（選填）" style="margin-bottom:12px;" /><button id="btn-confirm-leave" class="btn btn-peach" style="width:100%;">確認申請（${today} 起）</button>`;
+        state.leaveDays = 2; document.getElementById('modal-leave').classList.remove('hidden');
+      });
+
+      document.getElementById('wf-photo').addEventListener('change', async e => {
+        const f = e.target.files[0]; if (!f) return;
+        try {
+          const url = await compressImg(f, 760, 0.7, false);
+          state.formPhoto = url; document.getElementById('wf-photo-img').src = url;
+          document.getElementById('wf-photo-preview').classList.remove('hidden');
+          await runGeminiAnalyze(url);
+        } catch (err) { toast(err.message); }
+      });
+      document.getElementById('btn-remove-photo').addEventListener('click', ()=>{ state.formPhoto=''; state.formAiVerified=false; document.getElementById('wf-photo').value=''; document.getElementById('wf-photo-preview').classList.add('hidden'); document.getElementById('wf-ai-status').textContent='已移除圖片'; renderWorkoutFormUI(); });
+
+      document.getElementById('btn-rand-excuse').addEventListener('click', ()=>{ const pool=state.config.excuses||DEFAULT_CONFIG.excuses; document.getElementById('wf-note').value=pool[Math.floor(Math.random()*pool.length)]; SFX.pop(4); renderWorkoutFormUI(); });
+      document.getElementById('workout-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const minutes = Number(document.getElementById('wf-min').value); if (!minutes||minutes<=0) return;
+        const note = document.getElementById('wf-note').value.trim();
+        const payload = {
+          type: 'workout', playerId: state.meId, sport: state.formSport,
+          customSportName: state.formSport==='custom' ? (document.getElementById('wf-custom-sport').value.trim()||'運動') : '',
+          date: document.getElementById('wf-date').value || getLocalDateStr(), minutes,
+          distance: Number(document.getElementById('wf-dist').value)||0,
+          tag: document.getElementById('wf-custom-tag').value.trim(), mood: state.formMood, note,
+          photoData: state.formPhoto||'', aiVerified: state.formAiVerified,
+          exp: calcExp({ minutes, note, hasPhoto: Boolean(state.formPhoto), aiVerified: state.formAiVerified })
+        };
+        if (state.editingId) await Backend.updateWorkout(state.editingId, payload); else await Backend.addWorkout(payload);
+        SFX.ok(); document.getElementById('modal-workout').classList.add('hidden'); toast(`打卡完成 ✨ +${payload.exp} EXP`);
+      });
+
+      document.getElementById('board-month').addEventListener('change', e=>{ state.selectedBoardMonth=e.target.value||getMonthStr(); renderBoard(); });
+      document.getElementById('lottery-mode').addEventListener('change', renderBoard);
+      document.getElementById('lottery-min-weeks').addEventListener('input', renderBoard);
+      document.getElementById('ana-group').addEventListener('change', e=>{ state.anaGroup=e.target.value; renderAnalyticsAndCharts(); });
+      document.getElementById('ana-player').addEventListener('change', e=>{ state.anaPlayer=e.target.value; renderAnalyticsAndCharts(); });
+      document.getElementById('btn-export-detail-csv').addEventListener('click', exportDetailCsv);
+      document.getElementById('btn-export-summary-csv').addEventListener('click', exportSummaryCsv);
+
+      document.getElementById('btn-run-lottery').addEventListener('click', async () => {
+        const m = state.selectedBoardMonth || getMonthStr();
+        const exWon = document.getElementById('lottery-exclude-won').checked;
+        const wonIds = new Set(state.draws.filter(d=>d.month===m).map(d=>d.playerId));
+        const pool = getLotteryQualifiedPlayers(m).filter(p => !exWon || !wonIds.has(p.id));
+        if (!pool.length) { toast('目前沒有符合抽獎資格的名單喔～'); return; }
+        const wEl = document.getElementById('lottery-winner');
+        let ticks = 0; const timer = setInterval(async () => {
+          wEl.textContent = pool[Math.floor(Math.random()*pool.length)].name;
+          SFX.pop(ticks); ticks++;
+          if (ticks > 12) {
+            clearInterval(timer);
+            const winner = pool[Math.floor(Math.random()*pool.length)];
+            wEl.textContent = `🎉 ${winner.name} 🎉`; SFX.ok();
+            await Backend.recordDraw(m, winner);
+          }
+        }, 90);
+      });
+
+      document.getElementById('btn-settle-month').addEventListener('click', async () => {
+        const m = state.selectedBoardMonth || getMonthStr();
+        const fails = state.players.map(p=>({p, st:getMonthStats(p,m)})).filter(x=>x.st.actual<x.st.target);
+        if (!fails.length) { toast('本月全員達標，太優秀了 ✨'); return; }
+        if (!confirm(`結算 ${m}？共 ${fails.length} 位未達標將進入請客名單`)) return;
+        await Backend.settleMonth(m, fails.map(x=>({ month:m, playerId:x.p.id, goal:`${x.st.target}${x.st.unit}`, actual:`${x.st.actual}${x.st.unit}` })));
+        toast('已產生本月請客名單');
+      });
+
+      document.getElementById('btn-admin-add-player').addEventListener('click', () => {
+        state.players.push({ id:'p_'+Date.now(), order: state.players.length+1, name:`老師 ${state.players.length+1}`, avatar:'🌸', avatarImg:'', color:'#72b6f5', groups:[], goalType:'count', goalTarget:8, pin:'' });
+        renderSettings(); toast('已新增成員，記得按上方「儲存全部設定」');
+      });
+
+      const addQ = async (now) => {
+        const title = document.getElementById('new-q-title').value.trim(); if (!title) return;
+        const q = { id:'q_'+Date.now(), badge: document.getElementById('new-q-badge').value.trim()||'🌸', title, desc: document.getElementById('new-q-desc').value.trim() };
+        state.config.questPool = [...(state.config.questPool||[]), q];
+        await db.collection('config').doc('main').update({ questPool: state.config.questPool });
+        if (now) await Backend.setWeeklyQuest(getWeekKey(), q);
+        document.getElementById('new-q-title').value=''; document.getElementById('new-q-desc').value='';
+        SFX.ok(); toast(now?'已設為本週任務！':'已加入任務池');
+      };
+      document.getElementById('btn-add-quest').addEventListener('click', ()=>addQ(false));
+      document.getElementById('btn-add-set-quest').addEventListener('click', ()=>addQ(true));
+
+      document.getElementById('btn-admin-add-claimer').addEventListener('click', async () => {
+        const wk = getWeekKey(), q = state.weeklyQuests.find(x => x.id === wk || x.weekKey === wk);
+        if (!q) { toast('本週尚未設定特別任務'); return; }
+        const pid = document.getElementById('admin-quest-player').value;
+        if (!pid) return;
+        await Backend.claimQuest(wk, q, pid);
+        SFX.ok();
+        const p = state.players.find(x => x.id === pid);
+        toast(`已幫 ${p ? p.name : '成員'} 補領本週勳章 ✨`);
+      });
+
+      document.getElementById('btn-save-settings').addEventListener('click', async () => {
+        const newCfg = {
+          siteTitle: document.getElementById('set-title').value.trim() || DEFAULT_CONFIG.siteTitle,
+          passcode: document.getElementById('set-passcode').value.trim() || '123456789',
+          adminPasscode: document.getElementById('set-admin-passcode').value.trim() || '8888',
+          geminiApiKey: document.getElementById('set-gemini-key').value.trim(),
+          weeklyTargetCount: Math.max(1, Number(document.getElementById('set-week-count').value) || 3),
+          weeklyTargetMinutes: Math.max(10, Number(document.getElementById('set-week-min').value) || 150),
+          recommendedSingleMinutes: Math.max(5, Number(document.getElementById('set-rec-min').value) || 30),
+          schoolTargets: { count: Math.max(1, Number(document.getElementById('set-school-count').value)||150), minutes: Math.max(10, Number(document.getElementById('set-school-min').value)||4500) },
+          groups: document.getElementById('set-groups').value.split('\n').map(s=>s.trim()).filter(Boolean),
+          reactions: [...document.querySelectorAll('.reaction-edit-row')].map(r=>({ key:r.dataset.rk, emoji:r.querySelector('.re-e').value.trim()||'✨', label:r.querySelector('.re-l').value.trim()||'水啦', kind:r.querySelector('.re-k').value })),
+          excuses: document.getElementById('set-excuses').value.split('\n').map(s=>s.trim()).filter(Boolean),
+          questPool: state.config.questPool || DEFAULT_QUEST_POOL,
+          dexItems: getDexPool()
+        };
+        const newPlayers = [...document.querySelectorAll('.player-edit-box')].map(b => {
+          const id = b.dataset.pe, old = state.players.find(x=>x.id===id)||{};
+          return {
+            id, order: Number(b.dataset.po)||1, name: b.querySelector('.pe-name').value.trim()||'夥伴',
+            avatar: b.querySelector('.pe-av').value, avatarImg: state.pendingAvatarImgs[id]!==undefined ? state.pendingAvatarImgs[id] : (old.avatarImg||''),
+            color: safeColor(b.querySelector('.pe-col').value), goalType: b.querySelector('.pe-gt').value,
+            goalTarget: Math.max(1, Number(b.querySelector('.pe-gv').value)||8),
+            groups: [...b.querySelectorAll('.pe-grp:checked')].map(c=>c.value),
+            pin: (b.querySelector('.pe-pin').value || '').trim(),
+            dex: old.dex || {},
+            usedSeeds: Number(old.usedSeeds) || 0,
+            goldSeedClaimedWeeks: old.goldSeedClaimedWeeks || []
+          };
+        });
+        await Backend.saveSettings(newCfg, newPlayers);
+        state.pendingAvatarImgs = {}; localStorage.setItem(LS.pass, newCfg.passcode); SFX.ok(); toast('全部設定已儲存 ✨');
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ config:state.config, players:state.players, workouts:state.workouts, debts:state.debts }, null, 2)], { type:'application/json' });
+        const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`校園運動基地備份_${getLocalDateStr()}.json`; a.click();
+      });
+
+      document.body.addEventListener('change', async e => {
+        if (e.target.classList.contains('pe-af')) {
+          const f = e.target.files[0]; if (!f) return; const pid = e.target.dataset.pid;
+          const url = await compressImg(f, 160, 0.78, true); state.pendingAvatarImgs[pid] = url;
+          document.getElementById(`pe-prev-${pid}`).innerHTML = `<img src="${url}" />`;
+        }
+        if (e.target.type==='checkbox' && e.target.closest('.group-check')) e.target.closest('.group-check').classList.toggle('on', e.target.checked);
+      });
+
+      document.body.addEventListener('input', e => {
+        if (e.target.dataset.draftW) state.draftComments[e.target.dataset.draftW] = e.target.value;
+        if (['wf-min','wf-note'].includes(e.target.id)) renderWorkoutFormUI();
+      });
+
+      document.body.addEventListener('submit', async e => {
+        const cf = e.target.closest('[data-cf]'); if (!cf) return; e.preventDefault();
+        const inp = cf.querySelector('input'), txt = inp.value.trim(); if (!txt) return;
+        state.draftComments[cf.dataset.cf] = ''; inp.value = '';
+        await Backend.addComment(cf.dataset.cf, state.meId, txt); SFX.pop(2);
+      });
+
+      document.body.addEventListener('click', async e => {
+        const cl = e.target.closest('[data-close]'); if (cl) { document.getElementById(cl.dataset.close).classList.add('hidden'); return; }
+        if (e.target.classList.contains('modal-overlay')) { e.target.classList.add('hidden'); return; }
+        if (e.target.id==='btn-claim-quest') { const wk=getWeekKey(), q=state.weeklyQuests.find(x=>x.id===wk); if(q){ await Backend.claimQuest(wk, q, state.meId); SFX.ok(); toast('恭喜獲得本週勳章 ✨'); } return; }
+        if (e.target.id==='btn-reroll-quest') { const pool=state.config.questPool||DEFAULT_QUEST_POOL; await Backend.setWeeklyQuest(getWeekKey(), pool[Math.floor(Math.random()*pool.length)]); return; }
+        if (e.target.id === 'btn-hatch-normal' || e.target.id === 'btn-hatch-gold') {
+          const isGold = e.target.id === 'btn-hatch-gold';
+          const me = state.players.find(p => p.id === state.meId); if (!me) return;
+          const pool = getDexPool(), myDex = { ...(me.dex || {}) };
+          let pick = null;
+          if (isGold) {
+            const ssrs = pool.filter(x => x.rarity === 'SSR');
+            const unowned = ssrs.filter(x => !myDex[x.id]);
+            const src = unowned.length ? unowned : (ssrs.length ? ssrs : pool);
+            pick = src[Math.floor(Math.random() * src.length)];
+            myDex[pick.id] = (myDex[pick.id] || 0) + 1;
+            const wks = [...(me.goldSeedClaimedWeeks || []), getWeekKey()];
+            await db.collection('players').doc(me.id).update({ dex: myDex, goldSeedClaimedWeeks: wks });
+          } else {
+            const r = Math.random();
+            const tier = r < 0.6 ? 'N' : (r < 0.9 ? 'R' : 'SSR');
+            const tierPool = pool.filter(x => x.rarity === tier);
+            const src = tierPool.length ? tierPool : pool;
+            pick = src[Math.floor(Math.random() * src.length)];
+            myDex[pick.id] = (myDex[pick.id] || 0) + 1;
+            await db.collection('players').doc(me.id).update({ dex: myDex, usedSeeds: (Number(me.usedSeeds) || 0) + 1 });
+          }
+          SFX.ok();
+          toast(`${isGold?'✨ 金苗孵化！':'🥚 孵化成功！'}獲得 [${pick.rarity}] ${pick.emoji} ${pick.name}！`);
+          return;
+        }
+        if (e.target.id === 'btn-admin-add-dex') {
+          const name = document.getElementById('new-dex-name').value.trim(); if (!name) { toast('請輸入角色名稱'); return; }
+          const next = [...getDexPool(), {
+            id: 'd_' + Date.now(), name,
+            rarity: document.getElementById('new-dex-rarity').value || 'N',
+            emoji: document.getElementById('new-dex-emoji').value.trim() || '🎁',
+            bg: safeColor(document.getElementById('new-dex-bg').value),
+            gif: document.getElementById('new-dex-gif').value.trim(),
+            desc: document.getElementById('new-dex-desc').value.trim()
+          }];
+          state.config.dexItems = next;
+          await db.collection('config').doc('main').update({ dexItems: next });
+          document.getElementById('new-dex-name').value = '';
+          document.getElementById('new-dex-gif').value = '';
+          document.getElementById('new-dex-desc').value = '';
+          SFX.ok(); toast(`已新增圖鑑角色「${name}」！`); renderSettings(); return;
+        }
+        const deldex = e.target.closest('[data-deldex]');
+        if (deldex && confirm('確定移除這個圖鑑角色嗎？')) {
+          const next = getDexPool().filter((_, i) => i !== Number(deldex.dataset.deldex));
+          state.config.dexItems = next;
+          await db.collection('config').doc('main').update({ dexItems: next });
+          renderSettings(); return;
+        }
+        const fg = e.target.closest('[data-fg]'); if (fg) { state.filterGroup=fg.dataset.fg; renderPlayers(); return; }
+        const dg = e.target.closest('[data-dg]'); if (dg) { state.debtGroupFilter=dg.dataset.dg; renderBoard(); return; }
+        const fp = e.target.closest('[data-fp]'); if (fp) { state.filterPlayer = state.filterPlayer===fp.dataset.fp?'all':fp.dataset.fp; renderPlayers(); renderFeed(); return; }
+        const fs = e.target.closest('[data-fs]'); if (fs) { state.filterSport = state.filterSport===fs.dataset.fs?'all':fs.dataset.fs; renderFeed(); return; }
+        if (e.target.closest('[data-clr]')) { state.filterPlayer='all'; state.filterSport='all'; renderPlayers(); renderFeed(); return; }
+        const rw = e.target.closest('[data-rw]'); if (rw) { queueReact(rw.dataset.rw, rw.dataset.rk, rw); return; }
+        const zm = e.target.closest('[data-zoom]'); if (zm) { const w=state.workouts.find(x=>x.id===zm.dataset.zoom); if(w&&w.photoData){document.getElementById('lightbox-img').src=w.photoData; document.getElementById('modal-lightbox').classList.remove('hidden');} return; }
+        const ew = e.target.closest('[data-ew]'); if (ew) { const w=state.workouts.find(x=>x.id===ew.dataset.ew); if(w) openWorkoutModal(w); return; }
+        const dw = e.target.closest('[data-dw]'); if (dw && confirm('確定刪除這則打卡嗎？')) { await Backend.deleteWorkout(dw.dataset.dw); return; }
+        const dc = e.target.closest('[data-dc]'); if (dc) { await Backend.delComment(dc.dataset.dc); return; }
+        const sp = e.target.closest('[data-sport]'); if (sp) { state.formSport=sp.dataset.sport; renderWorkoutFormUI(); return; }
+        const md = e.target.closest('[data-mood]'); if (md) { state.formMood=state.formMood===md.dataset.mood?'':md.dataset.mood; renderWorkoutFormUI(); return; }
+        const am = e.target.closest('[data-addmin]'); if (am) { const i=document.getElementById('wf-min'); i.value=(Number(i.value)||0)+Number(am.dataset.addmin); renderWorkoutFormUI(); return; }
+        const ld = e.target.closest('[data-ld]'); if (ld) { state.leaveDays=Number(ld.dataset.ld); document.querySelectorAll('[data-ld]').forEach(b=>b.classList.toggle('active',Number(b.dataset.ld)===state.leaveDays)); return; }
+        if (e.target.id==='btn-confirm-leave') { const t=getLocalDateStr(); await Backend.useLeave(state.meId, getMonthStr(), t, addDaysStr(t, state.leaveDays-1), state.leaveDays, document.getElementById('leave-reason').value.trim()); document.getElementById('modal-leave').classList.add('hidden'); toast('已申請休息卡，好好充電～'); return; }
+        if (e.target.id==='btn-cancel-leave') { await Backend.cancelLeave(e.target.dataset.lid); document.getElementById('modal-leave').classList.add('hidden'); return; }
+        const td = e.target.closest('[data-td]'); if (td) { await Backend.toggleDebt(td.dataset.td, td.dataset.ns==='1'); return; }
+        const dd = e.target.closest('[data-dd]'); if (dd && confirm('刪除？')) { await Backend.delDebt(dd.dataset.dd); return; }
+        const revq = e.target.closest('[data-revq]');
+        if (revq) {
+          const pid = revq.dataset.revq, p = state.players.find(x => x.id === pid);
+          if (confirm(`確定移除「${p ? p.name : '該成員'}」的本週特別任務達成紀錄嗎？（會同步收回戰報與 +40 EXP）`)) {
+            await Backend.revokeQuestClaim(getWeekKey(), pid);
+            toast('已移除達成紀錄');
+          }
+          return;
+        }
+        const aq = e.target.closest('[data-aq]'); if (aq) { await Backend.setWeeklyQuest(getWeekKey(), state.config.questPool[Number(aq.dataset.aq)]); toast('已設為本週任務'); return; }
+        const dq = e.target.closest('[data-dq]'); if (dq) { state.config.questPool=state.config.questPool.filter((_,i)=>i!==Number(dq.dataset.dq)); await db.collection('config').doc('main').update({questPool:state.config.questPool}); renderSettings(); return; }
+        const dp = e.target.closest('[data-dp]'); if (dp && confirm('確定移除這位成員？（按儲存全部設定後同步）')) { state.players=state.players.filter(p=>p.id!==dp.dataset.dp); renderSettings(); return; }
+      });
+    }
+
+    bindEvents();
+    Backend.init();
+  })();
+  </script>
+</body>
+</html>
