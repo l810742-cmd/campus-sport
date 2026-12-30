@@ -558,8 +558,7 @@
           </div>
         </div>
         <div class="table-wrap">
-          <table class="data-table">
-            <thead>
+          <table class="data-table">            <thead>
               <tr>
                 <th>日期</th><th>週別</th><th>姓名</th><th>小團體</th><th>運動項目</th><th>分鐘</th><th>30分標記</th><th>距離</th><th>認證</th><th>心得</th>
               </tr>
@@ -689,6 +688,27 @@
           </div>
           <button type="button" id="btn-admin-add-dex" class="btn btn-sm btn-lavender">➕ 新增到圖鑑池</button>
           <div id="set-dex-list" style="margin-top:12px;"></div>
+<div class="panel">
+          <div class="panel-title"><span>🎄 特殊節日精靈發送設定</span></div>
+          <p style="font-size:12.5px; color:var(--muted); margin:0 0 10px;">
+            設定活動日期與條件後，老師在活動期間完成運動打卡，系統會自動把指定精靈放進他的個人圖鑑！
+          </p>
+          <div class="setting-grid" style="margin-bottom:8px;">
+            <div><label class="field-label">節日名稱</label><input id="ev-title" type="text" placeholder="例：聖誕節限定" /></div>
+            <div><label class="field-label">達成要件</label>
+              <select id="ev-rule">
+                <option value="checkin_any">活動期間完成任 1 次打卡</option>
+                <option value="minutes_30">單次運動滿 30 分鐘</option>
+                <option value="count_2">活動期間累積打卡 2 次</option>
+              </select>
+            </div>
+            <div><label class="field-label">開始日期</label><input id="ev-start" type="date" /></div>
+            <div><label class="field-label">結束日期</label><input id="ev-end" type="date" /></div>
+            <div style="grid-column: 1 / -1;"><label class="field-label">指定發送的精靈</label><select id="ev-dex-id"></select></div>
+          </div>
+          <button type="button" id="btn-add-ev" class="btn btn-sm btn-mint">➕ 新增節日活動</button>
+          <div id="set-ev-list" style="margin-top:12px;"></div>
+        </div>
         </div>
 
         <div class="panel">
@@ -942,7 +962,8 @@
         '流一點汗，整個人都鬆開來了'
       ],
       questPool: clone(DEFAULT_QUEST_POOL),
-      dexItems: clone(DEFAULT_DEX_ITEMS)
+      dexItems: clone(DEFAULT_DEX_ITEMS),
+      holidayEvents: []
     };
 
     const DEFAULT_PLAYERS = [
@@ -1435,7 +1456,41 @@
       if (fState) { const el = list.querySelector(`[data-draft-w="${CSS.escape(fState.id)}"]`); if (el) { el.focus({preventScroll:true}); try{el.setSelectionRange(fState.s, fState.e);}catch(e){} } }
     }
 
-    function getDexPool() {
+    async function checkHolidayRewards(payload) {
+      const events = state.config.holidayEvents || [];
+      if (!events.length) return;
+      const me = state.players.find(p => p.id === state.meId);
+      if (!me) return;
+
+      const dStr = payload.date || getLocalDateStr();
+      const myDex = { ...(me.dex || {}) };
+      const got = [];
+
+      for (const ev of events) {
+        if (dStr < ev.start || dStr > ev.end) continue;
+        if (myDex[ev.dexId]) continue; // 已領過就不重複發
+
+        let passed = false;
+        if (ev.rule === 'checkin_any') passed = true;
+        if (ev.rule === 'minutes_30') passed = Number(payload.minutes) >= 30;
+        if (ev.rule === 'count_2') {
+          const cnt = realWorkouts().filter(w => w.playerId === me.id && w.date >= ev.start && w.date <= ev.end).length;
+          passed = cnt >= 2;
+        }
+
+        if (passed) {
+          myDex[ev.dexId] = 1;
+          got.push(`「${ev.title}」→ ${ev.dexName}`);
+        }
+      }
+
+      if (got.length) {
+        await db.collection('players').doc(me.id).update({ dex: myDex });
+        SFX.ok();
+        alert(`🎉 恭喜達成節日限定任務！\n已自動獲得特殊精靈：\n${got.join('\n')}`);
+      }
+    }
+function getDexPool() {
       return (state.config.dexItems && state.config.dexItems.length) ? state.config.dexItems : DEFAULT_DEX_ITEMS;
     }
 
@@ -1750,7 +1805,21 @@ function getLotteryQualifiedPlayers(m) {
           <span><span class="dex-rarity-pill ${esc(it.rarity||'N')}">${esc(it.rarity||'N')}</span> ${esc(it.emoji||'✨')} <b>${esc(it.name)}</b> ${it.gif?`<small style="color:var(--muted);">(${esc(it.gif)})</small>`:''}</span>
           <button type="button" class="btn btn-xs btn-soft" data-deldex="${i}">🗑️</button>
         </div>`).join('');
-
+const evSel = document.getElementById('ev-dex-id');
+      if (evSel) {
+        evSel.innerHTML = dPool.map(it => `<option value="${esc(it.id)}">[${esc(it.rarity||'N')}] ${esc(it.emoji||'✨')} ${esc(it.name)}</option>`).join('');
+      }
+      const evList = state.config.holidayEvents || [];
+      const evBox = document.getElementById('set-ev-list');
+      if (evBox) {
+        evBox.innerHTML = evList.length
+          ? evList.map((ev, i) => `
+              <div class="quest-pool-row">
+                <span><b>${esc(ev.title)}</b> (${esc(ev.start)} ~ ${esc(ev.end)}) → 🎁 ${esc(ev.dexName)}</span>
+                <button type="button" class="btn btn-xs btn-soft" data-delev="${i}">🗑️</button>
+              </div>`).join('')
+          : '<p style="font-size:12.5px; color:var(--muted); margin:0;">目前尚未設定節日限定活動</p>';
+      }
       document.getElementById('set-reactions-wrap').innerHTML = (state.config.reactions||[]).map(r=>`<div class="reaction-edit-row" data-rk="${esc(r.key)}"><input class="re-e" value="${esc(r.emoji)}" style="text-align:center;" /><input class="re-l" value="${esc(r.label)}" /><select class="re-k"><option value="praise" ${r.kind!=='fun'?'selected':''}>鼓勵</option><option value="fun" ${r.kind==='fun'?'selected':''}>俏皮</option></select></div>`).join('');
     }
 
@@ -1916,6 +1985,7 @@ function getLotteryQualifiedPlayers(m) {
           exp: calcExp({ minutes, note, hasPhoto: Boolean(state.formPhoto), aiVerified: state.formAiVerified })
         };
         if (state.editingId) await Backend.updateWorkout(state.editingId, payload); else await Backend.addWorkout(payload);
+await checkHolidayRewards(payload);
         SFX.ok(); document.getElementById('modal-workout').classList.add('hidden'); toast(`打卡完成 ✨ +${payload.exp} EXP`);
       });
 
@@ -1997,7 +2067,8 @@ function getLotteryQualifiedPlayers(m) {
           reactions: [...document.querySelectorAll('.reaction-edit-row')].map(r=>({ key:r.dataset.rk, emoji:r.querySelector('.re-e').value.trim()||'✨', label:r.querySelector('.re-l').value.trim()||'水啦', kind:r.querySelector('.re-k').value })),
           excuses: document.getElementById('set-excuses').value.split('\n').map(s=>s.trim()).filter(Boolean),
           questPool: state.config.questPool || DEFAULT_QUEST_POOL,
-          dexItems: getDexPool()
+          dexItems: getDexPool(),
+          holidayEvents: state.config.holidayEvents || []
         };
         const newPlayers = [...document.querySelectorAll('.player-edit-box')].map(b => {
           const id = b.dataset.pe, old = state.players.find(x=>x.id===id)||{};
@@ -2091,7 +2162,30 @@ function getLotteryQualifiedPlayers(m) {
           document.getElementById('new-dex-desc').value = '';
           SFX.ok(); toast(`已新增圖鑑角色「${name}」！`); renderSettings(); return;
         }
-        const deldex = e.target.closest('[data-deldex]');
+        if (e.target.id === 'btn-add-ev') {
+          const title = document.getElementById('ev-title').value.trim();
+          const start = document.getElementById('ev-start').value;
+          const end = document.getElementById('ev-end').value;
+          const rule = document.getElementById('ev-rule').value;
+          const dexId = document.getElementById('ev-dex-id').value;
+          const dexObj = getDexPool().find(x => x.id === dexId);
+          if (!title || !start || !end || !dexObj) { toast('請填寫完整的節日名稱、日期與精靈！'); return; }
+          const next = [...(state.config.holidayEvents || []), {
+            id: 'ev_' + Date.now(), title, start, end, rule, dexId, dexName: dexObj.name
+          }];
+          state.config.holidayEvents = next;
+          await db.collection('config').doc('main').update({ holidayEvents: next });
+          document.getElementById('ev-title').value = '';
+          SFX.ok(); toast(`已新增節日活動「${title}」！`); renderSettings(); return;
+        }
+        const delev = e.target.closest('[data-delev]');
+        if (delev && confirm('確定移除這個節日活動嗎？')) {
+          const next = (state.config.holidayEvents || []).filter((_, i) => i !== Number(delev.dataset.delev));
+          state.config.holidayEvents = next;
+          await db.collection('config').doc('main').update({ holidayEvents: next });
+          renderSettings(); return;
+        }
+const deldex = e.target.closest('[data-deldex]');
         if (deldex && confirm('確定移除這個圖鑑角色嗎？')) {
           const next = getDexPool().filter((_, i) => i !== Number(deldex.dataset.deldex));
           state.config.dexItems = next;
