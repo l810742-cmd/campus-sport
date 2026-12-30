@@ -1528,9 +1528,7 @@
               const media = (owned && it.gif)
                 ? `<img src="${esc(it.gif)}" alt="${esc(it.name)}" onerror="this.outerHTML='<span>${esc(it.emoji||'✨')}</span>'" />`
                 : `<span>${esc(it.emoji || '✨')}</span>`;
-              return `const isComp = (me.companions || []).includes(it.id);
-              return `<div class="dex-card ${owned?'owned':'locked'} ${g.cls} ${isComp?'is-comp':''}" ${owned ? `data-toggle-comp="${esc(it.id)}" style="cursor:pointer;" title="點我設為/取消隨行夥伴（最多5隻）"` : ''}>
-                ${isComp ? `<span class="comp-badge">隨行中</span>` : ''}
+              return `<div class="dex-card ${owned?'owned':'locked'} ${g.cls}">
                 ${owned ? `<span class="dex-count">×${cnt}</span>` : ''}
                 <div class="dex-media" style="background:${safeColor(it.bg||'#f5f2f7')};">${media}</div>
                 <div class="dex-name">${owned ? esc(it.name) : '？？？'}</div>
@@ -2105,23 +2103,6 @@
       });
 
       document.body.addEventListener('click', async e => {
-        const tc = e.target.closest('[data-toggle-comp]');
-        if (tc) {
-          const cid = tc.dataset.toggleComp;
-          const me = state.players.find(p => p.id === state.meId); if (!me) return;
-          let comps = [...(me.companions || [])];
-          if (comps.includes(cid)) {
-            comps = comps.filter(x => x !== cid);
-            toast('已取消隨行');
-          } else {
-            if (comps.length >= 5) { toast('最多只能帶 5 隻隨行精靈喔！先點一隻取消再選～'); return; }
-            comps.push(cid);
-            toast(`✨ 已設為隨行夥伴！（${comps.length} / 5）`);
-          }
-          me.companions = comps;
-          await db.collection('players').doc(me.id).update({ companions: comps });
-          SFX.pop(3); renderDex(); renderPlayers(); return;
-        }
         const cl = e.target.closest('[data-close]'); if (cl) { document.getElementById(cl.dataset.close).classList.add('hidden'); return; }
         if (e.target.classList.contains('modal-overlay')) { e.target.classList.add('hidden'); return; }
         if (e.target.id==='btn-claim-quest') { const wk=getWeekKey(), q=state.weeklyQuests.find(x=>x.id===wk); if(q){ await Backend.claimQuest(wk, q, state.meId); SFX.ok(); toast('恭喜獲得本週勳章 ✨'); } return; }
