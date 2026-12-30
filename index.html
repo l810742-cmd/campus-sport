@@ -222,6 +222,8 @@
     .dex-rarity-pill.N { background: #eef2f6; color: #475569; }
     .dex-rarity-pill.R { background: var(--lavender-soft); color: #5b3fd6; }
     .dex-rarity-pill.SSR { background: var(--lemon-soft); color: #9a6700; border: 1px solid #ffd166; }
+    .dex-rarity-pill.S { background: linear-gradient(135deg, #ffe8ed, #fff6dc); color: #b8405a; border: 1px solid #ff8fa3; }
+    .dex-card.owned.S { background: linear-gradient(135deg, #fff5f7, #fffdf2); border-color: #ff8fa3; box-shadow: 0 6px 16px rgba(255, 143, 163, 0.28); }
     .dex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
     .dex-card {
       background: #fcfafd; border: 1.5px solid var(--line); border-radius: 18px;
@@ -679,6 +681,7 @@
                 <option value="N">一般 (N)</option>
                 <option value="R">罕見 (R)</option>
                 <option value="SSR">稀有 (SSR・金苗保底)</option>
+                <option value="S">特殊 (S・節日限定)</option>
               </select>
             </div>
             <div><label class="field-label">備用 Emoji</label><input id="new-dex-emoji" type="text" value="🎃" maxlength="4" /></div>
@@ -1527,6 +1530,7 @@ function getDexPool() {
         { key: 'N',   title: '一般 (N)',   desc: '日常隨手打卡就有機會遇見', cls: 'N' },
         { key: 'R',   title: '罕見 (R)',   desc: '努力累積運動分鐘數孵出來', cls: 'R' },
         { key: 'SSR', title: '稀有 (SSR)', desc: '每週達標（3次或150分）送保底金苗！', cls: 'SSR' }
+        { key: 'S',   title: '特殊 (S)',   desc: '節日活動限定發送，平常抽不到喔！', cls: 'S' }
       ];
       document.getElementById('dex-sections').innerHTML = groups.map(g => {
         const items = pool.filter(it => (it.rarity || 'N') === g.key);
