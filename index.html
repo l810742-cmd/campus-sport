@@ -8,17 +8,13 @@
   <title>校園動起來運動基地</title>
 
   <script>
-    // =========================================================================
-    // 【唯一必改】請貼上你「原本」校園 Firebase 專案的 firebaseConfig
-    // （保留同一組設定，所有已加入的成員、PIN碼與歷史紀錄都會完整保留）
-    // =========================================================================
     const firebaseConfig = {
-     apiKey: "AIzaSyDM4Gb9hdI2tXVG3A1ocQFv0hh5XDviRV8",
-  authDomain: "exercise-befa3.firebaseapp.com",
-  projectId: "exercise-befa3",
-  storageBucket: "exercise-befa3.firebasestorage.app",
-  messagingSenderId: "631575393545",
-  appId: "1:631575393545:web:1c9ba44db9f05c3dcc4fd8"
+      apiKey: "AIzaSyDM4Gb9hdI2tXVG3A1ocQFv0hh5XDviRV8",
+      authDomain: "exercise-befa3.firebaseapp.com",
+      projectId: "exercise-befa3",
+      storageBucket: "exercise-befa3.firebasestorage.app",
+      messagingSenderId: "631575393545",
+      appId: "1:631575393545:web:1c9ba44db9f05c3dcc4fd8"
     };
   </script>
 
@@ -200,7 +196,6 @@
     .hp-fill.done { background: linear-gradient(90deg, #52c4a8, #ffd166); }
     .hp-text { font-size: 11px; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; margin-top: 3px; }
 
-    /* 愛心點亮＋迷你進度條（整體週達標主視覺） */
     .week-visual {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
       margin-top: 6px; padding: 4px 8px; border-radius: 999px;
@@ -223,7 +218,6 @@
     .dex-rarity-pill.R { background: var(--lavender-soft); color: #5b3fd6; }
     .dex-rarity-pill.SSR { background: var(--lemon-soft); color: #9a6700; border: 1px solid #ffd166; }
     .dex-rarity-pill.S { background: linear-gradient(135deg, #ffe8ed, #fff6dc); color: #b8405a; border: 1px solid #ff8fa3; }
-    .dex-card.owned.S { background: linear-gradient(135deg, #fff5f7, #fffdf2); border-color: #ff8fa3; box-shadow: 0 6px 16px rgba(255, 143, 163, 0.28); }
     .dex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
     .dex-card {
       background: #fcfafd; border: 1.5px solid var(--line); border-radius: 18px;
@@ -231,6 +225,7 @@
     }
     .dex-card.owned:hover { transform: translateY(-2px); }
     .dex-card.owned.SSR { background: linear-gradient(135deg, #fff9e6, #fff0f5); border-color: #ffd166; box-shadow: 0 6px 16px rgba(255, 209, 102, 0.28); }
+    .dex-card.owned.S { background: linear-gradient(135deg, #fff5f7, #fffdf2); border-color: #ff8fa3; box-shadow: 0 6px 16px rgba(255, 143, 163, 0.28); }
     .dex-card.locked { opacity: 0.52; filter: grayscale(1); }
     .dex-media {
       width: 82px; height: 82px; margin: 0 auto 6px; border-radius: 16px;
@@ -389,7 +384,6 @@
   <div id="toast" class="hidden"></div>
   <div id="fx-layer"></div>
 
-  <!-- Firebase 診斷畫面 -->
   <div id="setup-screen" class="overlay-full hidden">
     <div class="gate-card" style="text-align:left;">
       <div style="font-size:40px; text-align:center;">🌷</div>
@@ -400,7 +394,6 @@
     </div>
   </div>
 
-  <!-- 密碼 / 選角 / 自主報到 -->
   <div id="gate-overlay" class="overlay-full hidden">
     <div class="gate-card">
       <div style="font-size:46px; margin-bottom:4px;">🌈</div>
@@ -418,7 +411,6 @@
     </div>
   </div>
 
-  <!-- 主畫面 -->
   <div id="app" class="container hidden">
     <header class="app-header">
       <div class="header-top">
@@ -452,7 +444,6 @@
       </nav>
     </header>
 
-    <!-- 運動大廳 -->
     <section id="view-hall">
       <div id="weekly-quest-box" class="quest-panel"></div>
 
@@ -484,7 +475,6 @@
       <div id="feed-list" class="feed-list"></div>
     </section>
 
-    <!-- 皮克敏風格收集圖鑑 -->
     <section id="view-dex" class="hidden">
       <div class="panel">
         <div class="panel-title">
@@ -496,7 +486,6 @@
       </div>
     </section>
 
-    <!-- 排行、抽獎、圖表分析與 CSV 報表 -->
     <section id="view-board" class="hidden">
       <div class="panel">
         <div class="panel-title">
@@ -525,7 +514,6 @@
         </div>
       </div>
 
-      <!-- 圖像化分析與軌跡報表 -->
       <div class="panel">
         <div class="panel-title">
           <span>📈 運動軌跡分析＆表單匯出</span>
@@ -560,7 +548,8 @@
           </div>
         </div>
         <div class="table-wrap">
-          <table class="data-table">            <thead>
+          <table class="data-table">
+            <thead>
               <tr>
                 <th>日期</th><th>週別</th><th>姓名</th><th>小團體</th><th>運動項目</th><th>分鐘</th><th>30分標記</th><th>距離</th><th>認證</th><th>心得</th>
               </tr>
@@ -590,7 +579,6 @@
       </div>
     </section>
 
-    <!-- 管理設定 -->
     <section id="view-settings" class="hidden">
       <div id="settings-lock-panel" class="panel" style="text-align:center; padding:30px 18px;">
         <div style="font-size:44px; margin-bottom:6px;">🔐</div>
@@ -675,7 +663,7 @@
         <div class="panel">
           <div class="panel-title"><span>🎒 圖鑑角色管理（平時／節日限定新增）</span></div>
           <div class="setting-grid" style="margin-bottom:8px;">
-            <div><label class="field-label">角色名稱</label><input id="new-dex-name" type="text" placeholder="例：萬聖南瓜怪、聖誕麋鹿" /></div>
+            <div><label class="field-label">角色名稱</label><input id="new-dex-name" type="text" placeholder="例：元旦寶寶、聖誕麋鹿" /></div>
             <div><label class="field-label">稀有度</label>
               <select id="new-dex-rarity">
                 <option value="N">一般 (N)</option>
@@ -686,18 +674,20 @@
             </div>
             <div><label class="field-label">備用 Emoji</label><input id="new-dex-emoji" type="text" value="🎃" maxlength="4" /></div>
             <div><label class="field-label">代表底色</label><input id="new-dex-bg" type="color" value="#ffe8ed" style="height:42px; padding:3px;" /></div>
-            <div style="grid-column: 1 / -1;"><label class="field-label">動態 GIF 路徑或網址（選填，例：<code>gif/pumpkin.gif</code>）</label><input id="new-dex-gif" type="text" placeholder="gif/檔名.gif（未放檔案會自動顯示 Emoji）" /></div>
-            <div style="grid-column: 1 / -1;"><label class="field-label">校園／節日搞怪說明</label><input id="new-dex-desc" type="text" placeholder="例：萬聖節限定！發完糖果還要去操場跑兩圈" /></div>
+            <div style="grid-column: 1 / -1;"><label class="field-label">動態 GIF 路徑或網址（選填，例：<code>gif/newyear.gif</code>）</label><input id="new-dex-gif" type="text" placeholder="gif/檔名.gif（未放檔案會自動顯示 Emoji）" /></div>
+            <div style="grid-column: 1 / -1;"><label class="field-label">校園／節日搞怪說明</label><input id="new-dex-desc" type="text" placeholder="例：元旦第一道曙光變成的圓滾滾小精靈！" /></div>
           </div>
           <button type="button" id="btn-admin-add-dex" class="btn btn-sm btn-lavender">➕ 新增到圖鑑池</button>
           <div id="set-dex-list" style="margin-top:12px;"></div>
-<div class="panel">
+        </div>
+
+        <div class="panel">
           <div class="panel-title"><span>🎄 特殊節日精靈發送設定</span></div>
           <p style="font-size:12.5px; color:var(--muted); margin:0 0 10px;">
             設定活動日期與條件後，老師在活動期間完成運動打卡，系統會自動把指定精靈放進他的個人圖鑑！
           </p>
           <div class="setting-grid" style="margin-bottom:8px;">
-            <div><label class="field-label">節日名稱</label><input id="ev-title" type="text" placeholder="例：聖誕節限定" /></div>
+            <div><label class="field-label">節日名稱</label><input id="ev-title" type="text" placeholder="例：元旦限定" /></div>
             <div><label class="field-label">達成要件</label>
               <select id="ev-rule">
                 <option value="checkin_any">活動期間完成任 1 次打卡</option>
@@ -711,7 +701,6 @@
           </div>
           <button type="button" id="btn-add-ev" class="btn btn-sm btn-mint">➕ 新增節日活動</button>
           <div id="set-ev-list" style="margin-top:12px;"></div>
-        </div>
         </div>
 
         <div class="panel">
@@ -733,7 +722,6 @@
 
   <button id="fab-checkin" class="btn fab hidden">+ 記錄運動</button>
 
-  <!-- 個人 PIN 碼驗證 Modal -->
   <div id="modal-pin" class="modal-overlay hidden" style="z-index: 320;">
     <div class="modal-card" style="max-width:340px; text-align:center;">
       <div style="font-size:38px; margin-bottom:4px;">🔑</div>
@@ -748,7 +736,6 @@
     </div>
   </div>
 
-  <!-- 自主報到 Modal -->
   <div id="modal-join" class="modal-overlay hidden" style="z-index: 300;">
     <div class="modal-card" style="max-width:460px;">
       <div class="modal-head">
@@ -795,7 +782,6 @@
     </div>
   </div>
 
-  <!-- 記錄運動 Modal -->
   <div id="modal-workout" class="modal-overlay hidden">
     <div class="modal-card">
       <div class="modal-head">
@@ -856,7 +842,6 @@
     </div>
   </div>
 
-  <!-- 休息卡 Modal -->
   <div id="modal-leave" class="modal-overlay hidden">
     <div class="modal-card" style="max-width:420px;">
       <div class="modal-head">
@@ -867,7 +852,6 @@
     </div>
   </div>
 
-  <!-- 燈箱 -->
   <div id="modal-lightbox" class="modal-overlay hidden" style="background:rgba(40,35,50,0.88);">
     <div style="position:relative; max-width:94vw; max-height:92vh;">
       <img id="lightbox-img" alt="放大預覽" style="max-width:94vw; max-height:88vh; border-radius:16px; display:block;" />
@@ -922,19 +906,16 @@
     ];
 
     const DEFAULT_DEX_ITEMS = [
-      // 一般 (N) - 已對應你的 6 個動態 GIF
       { id: 'coffee',    rarity: 'N',   name: '續命美式怪',     emoji: '☕', bg: '#f5ebe0', gif: 'gif/coffee.gif',    desc: '早上第一節沒喝到這杯，靈魂還在停車場' },
       { id: 'chalk',     rarity: 'N',   name: '粉筆灰小精靈',   emoji: '🖍️', bg: '#e8f1f8', gif: 'gif/chalk.gif',     desc: '總是偷偷藏在板擦裡面，拍下去會大爆發' },
       { id: 'frog',      rarity: 'N',   name: '操場搶跑蛙',     emoji: '🐸', bg: '#e6f7f3', gif: 'gif/frog.gif',      desc: '下班鐘一響，跑得比學生還快的小青蛙' },
       { id: 'paperclip', rarity: 'N',   name: '隱形迴紋針',     emoji: '📎', bg: '#e9f4fe', gif: 'gif/paperclip.gif', desc: '明明放在桌上，要訂公文時永遠找不到' },
       { id: 'duck',      rarity: 'N',   name: '飲水機排隊鴨',   emoji: '🦆', bg: '#fff6dc', gif: 'gif/duck.gif',      desc: '每次裝水都要聊三分鐘，裝到變成冰水' },
       { id: 'bear',      rarity: 'N',   name: '營養午餐守護熊', emoji: '🐻', bg: '#ffe8ed', gif: 'gif/bear.gif',      desc: '負責守護今天有沒有炸雞腿跟布丁' },
-      // 罕見 (R)
       { id: 'cat',       rarity: 'R',   name: '警衛室巡邏貓',   emoji: '🐱', bg: '#f1edff', gif: 'gif/cat.gif',      desc: '全校最自由的生物，連主任都要讓路' },
       { id: 'horn',      rarity: 'R',   name: '廣播室小喇叭',   emoji: '📢', bg: '#ffede0', gif: 'gif/horn.gif',     desc: '「各位老師同學請注意～」聽了就緊張' },
       { id: 'sloth',     rarity: 'R',   name: '午休秒睡樹懶',   emoji: '🦥', bg: '#eaf5e9', gif: 'gif/sloth.gif',    desc: '趴下去 3 秒鐘直接進入平行宇宙' },
       { id: 'homework',  rarity: 'R',   name: '改不完作業怪',   emoji: '🧾', bg: '#f7ebf7', gif: 'gif/homework.gif', desc: '本子改完一疊，回頭又冒出兩疊的神秘生物' },
-      // 稀有 (SSR・金苗保底)
       { id: 'boba',      rarity: 'SSR', name: '無糖珍奶獨角獸', emoji: '🧋', bg: '#fff4d6', gif: 'gif/boba.gif',     desc: '喝下去零熱量、運動效率翻倍的傳說生物' },
       { id: 'trophy',    rarity: 'SSR', name: '校園自律大魔王', emoji: '🏆', bg: '#fff1b8', gif: 'gif/trophy.gif',   desc: '週週達標、連沙發都吸不住的傳奇老師' }
     ];
@@ -1184,7 +1165,6 @@
       async delDebt(id) { await db.collection('debts').doc(id).delete(); }
     };
 
-    /* Gemini AI 視覺辨識（使用最新 gemini-3.5-flash-lite） */
     async function runGeminiAnalyze(dataUrl) {
       const apiKey = (state.config.geminiApiKey || '').trim();
       const statusEl = document.getElementById('wf-ai-status');
@@ -1471,7 +1451,7 @@
 
       for (const ev of events) {
         if (dStr < ev.start || dStr > ev.end) continue;
-        if (myDex[ev.dexId]) continue; // 已領過就不重複發
+        if (myDex[ev.dexId]) continue;
 
         let passed = false;
         if (ev.rule === 'checkin_any') passed = true;
@@ -1493,7 +1473,8 @@
         alert(`🎉 恭喜達成節日限定任務！\n已自動獲得特殊精靈：\n${got.join('\n')}`);
       }
     }
-function getDexPool() {
+
+    function getDexPool() {
       return (state.config.dexItems && state.config.dexItems.length) ? state.config.dexItems : DEFAULT_DEX_ITEMS;
     }
 
@@ -1529,7 +1510,7 @@ function getDexPool() {
       const groups = [
         { key: 'N',   title: '一般 (N)',   desc: '日常隨手打卡就有機會遇見', cls: 'N' },
         { key: 'R',   title: '罕見 (R)',   desc: '努力累積運動分鐘數孵出來', cls: 'R' },
-        { key: 'SSR', title: '稀有 (SSR)', desc: '每週達標（3次或150分）送保底金苗！', cls: 'SSR' }
+        { key: 'SSR', title: '稀有 (SSR)', desc: '每週達標（3次或150分）送保底金苗！', cls: 'SSR' },
         { key: 'S',   title: '特殊 (S)',   desc: '節日活動限定發送，平常抽不到喔！', cls: 'S' }
       ];
       document.getElementById('dex-sections').innerHTML = groups.map(g => {
@@ -1558,7 +1539,8 @@ function getDexPool() {
         `;
       }).join('');
     }
-function getLotteryQualifiedPlayers(m) {
+
+    function getLotteryQualifiedPlayers(m) {
       const mode = document.getElementById('lottery-mode').value || 'week';
       const minW = Math.max(1, Number(document.getElementById('lottery-min-weeks').value) || 2);
       return state.players.filter(p => {
@@ -1809,7 +1791,8 @@ function getLotteryQualifiedPlayers(m) {
           <span><span class="dex-rarity-pill ${esc(it.rarity||'N')}">${esc(it.rarity||'N')}</span> ${esc(it.emoji||'✨')} <b>${esc(it.name)}</b> ${it.gif?`<small style="color:var(--muted);">(${esc(it.gif)})</small>`:''}</span>
           <button type="button" class="btn btn-xs btn-soft" data-deldex="${i}">🗑️</button>
         </div>`).join('');
-const evSel = document.getElementById('ev-dex-id');
+
+      const evSel = document.getElementById('ev-dex-id');
       if (evSel) {
         evSel.innerHTML = dPool.map(it => `<option value="${esc(it.id)}">[${esc(it.rarity||'N')}] ${esc(it.emoji||'✨')} ${esc(it.name)}</option>`).join('');
       }
@@ -1824,6 +1807,7 @@ const evSel = document.getElementById('ev-dex-id');
               </div>`).join('')
           : '<p style="font-size:12.5px; color:var(--muted); margin:0;">目前尚未設定節日限定活動</p>';
       }
+
       document.getElementById('set-reactions-wrap').innerHTML = (state.config.reactions||[]).map(r=>`<div class="reaction-edit-row" data-rk="${esc(r.key)}"><input class="re-e" value="${esc(r.emoji)}" style="text-align:center;" /><input class="re-l" value="${esc(r.label)}" /><select class="re-k"><option value="praise" ${r.kind!=='fun'?'selected':''}>鼓勵</option><option value="fun" ${r.kind==='fun'?'selected':''}>俏皮</option></select></div>`).join('');
     }
 
@@ -1989,7 +1973,7 @@ const evSel = document.getElementById('ev-dex-id');
           exp: calcExp({ minutes, note, hasPhoto: Boolean(state.formPhoto), aiVerified: state.formAiVerified })
         };
         if (state.editingId) await Backend.updateWorkout(state.editingId, payload); else await Backend.addWorkout(payload);
-await checkHolidayRewards(payload);
+        await checkHolidayRewards(payload);
         SFX.ok(); document.getElementById('modal-workout').classList.add('hidden'); toast(`打卡完成 ✨ +${payload.exp} EXP`);
       });
 
@@ -2166,6 +2150,13 @@ await checkHolidayRewards(payload);
           document.getElementById('new-dex-desc').value = '';
           SFX.ok(); toast(`已新增圖鑑角色「${name}」！`); renderSettings(); return;
         }
+        const deldex = e.target.closest('[data-deldex]');
+        if (deldex && confirm('確定移除這個圖鑑角色嗎？')) {
+          const next = getDexPool().filter((_, i) => i !== Number(deldex.dataset.deldex));
+          state.config.dexItems = next;
+          await db.collection('config').doc('main').update({ dexItems: next });
+          renderSettings(); return;
+        }
         if (e.target.id === 'btn-add-ev') {
           const title = document.getElementById('ev-title').value.trim();
           const start = document.getElementById('ev-start').value;
@@ -2187,13 +2178,6 @@ await checkHolidayRewards(payload);
           const next = (state.config.holidayEvents || []).filter((_, i) => i !== Number(delev.dataset.delev));
           state.config.holidayEvents = next;
           await db.collection('config').doc('main').update({ holidayEvents: next });
-          renderSettings(); return;
-        }
-const deldex = e.target.closest('[data-deldex]');
-        if (deldex && confirm('確定移除這個圖鑑角色嗎？')) {
-          const next = getDexPool().filter((_, i) => i !== Number(deldex.dataset.deldex));
-          state.config.dexItems = next;
-          await db.collection('config').doc('main').update({ dexItems: next });
           renderSettings(); return;
         }
         const fg = e.target.closest('[data-fg]'); if (fg) { state.filterGroup=fg.dataset.fg; renderPlayers(); return; }
