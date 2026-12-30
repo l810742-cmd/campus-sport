@@ -2053,7 +2053,7 @@
 
     function renderAll() {
       renderGate(); if (!state.unlocked || !state.players.find(p=>p.id===state.meId)) return;
-      renderHeader(); renderWeeklyQuest(); renderBoss(); renderPlayers(); renderFeed();
+      renderHeader(); renderWeeklyQuest(); renderCampusGarden(); renderBoss(); renderPlayers(); renderFeed();
       if (state.activeTab==='dex') renderDex();
       if (state.activeTab==='board') renderBoard();
       if (state.activeTab==='settings') renderSettings();
@@ -2349,6 +2349,21 @@
         if (e.target.classList.contains('modal-overlay')) { e.target.classList.add('hidden'); return; }
         if (e.target.id==='btn-claim-quest') { const wk=getWeekKey(), q=state.weeklyQuests.find(x=>x.id===wk); if(q){ await Backend.claimQuest(wk, q, state.meId); SFX.ok(); toast('恭喜獲得本週勳章 ✨'); } return; }
         if (e.target.id==='btn-reroll-quest') { const pool=state.config.questPool||DEFAULT_QUEST_POOL; await Backend.setWeeklyQuest(getWeekKey(), pool[Math.floor(Math.random()*pool.length)]); return; }
+        if (e.target.id === 'btn-claim-bloom') {
+       const me = state.players.find(p => p.id === state.meId); if (!me) return;
+       const wk = getWeekKey();
+       const claimed = [...(me.claimedBloomWeeks || [])];
+       if (claimed.includes(wk)) return;
+       claimed.push(wk);
+       const nextGold = Number(me.goldSeeds || 0) + 1;
+       me.claimedBloomWeeks = claimed;
+       me.goldSeeds = nextGold;
+       await db.collection('players').doc(me.id).update({ claimedBloomWeeks: claimed, goldSeeds: nextGold });
+       SFX.ok();
+       toast(`🎁 已領取「${GARDEN_FLOWER_NAME}」限定金花苗 ×1！`);
+       renderCampusGarden();
+       return;
+     }
         const tc = e.target.closest('[data-toggle-comp]');
         if (tc) {
           const cid = tc.dataset.toggleComp;
