@@ -191,6 +191,21 @@
     .gtag { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--sky-soft); color: #2b6fb3; }
     .medal-strip { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0; min-height: 20px; align-items: center; }
     .medal-dot { display: inline-grid; place-items: center; width: 21px; height: 21px; font-size: 12px; background: var(--lemon-soft); border-radius: 7px; }
+
+    /* === 隨行精靈小徽章（大廳卡片，上限 5 隻） === */
+    .companion-strip { display: flex; flex-wrap: nowrap; gap: 4px; margin: 4px 0 6px; min-height: 24px; align-items: center; }
+    .comp-dot {
+      width: 24px; height: 24px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 13px;
+      border: 1.5px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .comp-dot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .dex-card.is-comp { border-color: #52c4a8 !important; box-shadow: 0 0 0 2.5px rgba(82,196,168,0.35); }
+    .comp-badge {
+      position: absolute; top: 6px; left: 6px; font-size: 10px; font-weight: 900;
+      background: #52c4a8; color: #fff; padding: 1px 6px; border-radius: 999px; z-index: 2;
+    }
+
     .hp-bar { height: 9px; background: #efeaf3; border-radius: 999px; overflow: hidden; margin-top: 4px; }
     .hp-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #52c4a8, #72b6f5); transition: width 0.35s ease; }
     .hp-fill.done { background: linear-gradient(90deg, #52c4a8, #ffd166); }
@@ -211,7 +226,6 @@
     .week-mini-txt { font-family: var(--num-font); font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; }
     .week-visual.pass .week-mini-txt { color: #167a62; }
 
-    /* 皮克敏風格分區圖鑑 */
     .dex-section-title { font-size: 14px; font-weight: 900; margin: 14px 0 8px; display: flex; align-items: center; gap: 6px; }
     .dex-rarity-pill { font-size: 10.5px; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
     .dex-rarity-pill.N { background: #eef2f6; color: #475569; }
@@ -377,22 +391,8 @@
     .days-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .day-btn { padding: 10px 6px; font-size: 15px; font-weight: 700; background: #fcfafd; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; }
     .day-btn.active { background: var(--peach); color: #fff; border-color: transparent; }
-    /* === 隨行精靈（上限 5 隻）=== */
-    .companion-strip { display: flex; flex-wrap: nowrap; gap: 4px; margin: 4px 0 6px; min-height: 24px; align-items: center; }
-    .comp-dot {
-      width: 24px; height: 24px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
-      display: grid; place-items: center; font-size: 13px;
-      border: 1.5px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-    }
-    .comp-dot img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .dex-card.is-comp { border-color: #52c4a8 !important; box-shadow: 0 0 0 2.5px rgba(82,196,168,0.35); }
-    .comp-badge {
-      position: absolute; top: 6px; left: 6px; font-size: 10px; font-weight: 900;
-      background: #52c4a8; color: #fff; padding: 1px 6px; border-radius: 999px;
-      z-index: 2;
-    }
   </style>
-</head>
+  </head>
 <body>
 
   <div id="toast" class="hidden"></div>
@@ -496,6 +496,7 @@
           <span id="dex-progress-txt" style="font-size:13px; color:var(--mint); font-weight:900;">已收集 0 / 12 種</span>
         </div>
         <div id="dex-seed-status" class="seed-box"></div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:700;">💡 點擊已擁有的精靈卡片，即可設為／取消「隨行夥伴」（最多 5 隻，會出現在大廳你的個人卡片裡！）</div>
         <div id="dex-sections"></div>
       </div>
     </section>
@@ -875,7 +876,7 @@
 
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script>
+  <script>
   (() => {
     'use strict';
 
@@ -965,8 +966,8 @@
     };
 
     const DEFAULT_PLAYERS = [
-      { id: 'p1', order: 1, name: '小美老師', avatar: '🌸', avatarImg: '', color: '#ff8fa3', groups: ['行政處室'], goalType: 'count', goalTarget: 8, pin: '' },
-      { id: 'p2', order: 2, name: '阿明老師', avatar: '🐻', avatarImg: '', color: '#72b6f5', groups: ['高年級'],   goalType: 'minutes', goalTarget: 240, pin: '' }
+      { id: 'p1', order: 1, name: '小美老師', avatar: '🌸', avatarImg: '', color: '#ff8fa3', groups: ['行政處室'], goalType: 'count', goalTarget: 8, pin: '', companions: [] },
+      { id: 'p2', order: 2, name: '阿明老師', avatar: '🐻', avatarImg: '', color: '#72b6f5', groups: ['高年級'],   goalType: 'minutes', goalTarget: 240, pin: '', companions: [] }
     ];
 
     function clone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -1294,7 +1295,6 @@
       const entries = Object.entries(state.pendingReactions); state.pendingReactions = {};
       for (const [wId, deltas] of entries) { try { await Backend.incReactions(wId, deltas); } catch(e){} }
     }
-
     function renderGate() {
       document.getElementById('gate-title').textContent = state.config.siteTitle;
       state.unlocked = localStorage.getItem(LS.pass) === String(state.config.passcode);
@@ -1362,6 +1362,7 @@
 
       const list = state.filterGroup==='all' ? state.players : state.players.filter(p=>(p.groups||[]).includes(state.filterGroup));
       const m = getMonthStr(), wk = getWeekKey();
+      const pool = getDexPool();
       document.getElementById('players-grid').innerHTML = list.map(p => {
         const lv = getLv(getExp(p.id)), st = getMonthStats(p, m), wst = getWeekStatsForPlayer(p.id, wk), badges = getBadges(p.id), leave = getActiveLeave(p.id), idle = getIdleDays(p.id);
         const stLabel = leave ? { cls:'leave', txt:'🎟️ 休息充電中' } : (idle===0 ? { cls:'', txt:'✅ 今日已動' } : (idle!==null && idle>=4 ? { cls:'sofa', txt:`🛋️ 休息 ${idle} 天` } : { cls:'', txt:'✨ 元氣準備中' }));
@@ -1374,6 +1375,15 @@
         const minPct = Math.min(100, Math.round((wst.minutes / Math.max(1, rule.targetMinutes)) * 100));
         const weekTip = `本週 ${wst.count}/${rule.targetCount} 次 · ${wst.minutes}/${rule.targetMinutes} 分鐘`;
 
+        const compHtml = (p.companions || []).slice(0, 5).map(cid => {
+          const it = pool.find(x => x.id === cid);
+          if (!it) return '';
+          const inner = it.gif
+            ? `<img src="${esc(it.gif)}" alt="${esc(it.name)}" onerror="this.outerHTML='<span>${esc(it.emoji||'✨')}</span>'" />`
+            : `<span>${esc(it.emoji||'✨')}</span>`;
+          return `<span class="comp-dot" style="background:${safeColor(it.bg||'#fff6dc')};" title="${esc(it.name)}">${inner}</span>`;
+        }).join('');
+
         return `<div class="player-card ${state.filterPlayer===p.id?'selected':''} ${state.meId===p.id?'is-me':''}" data-fp="${esc(p.id)}">
           <div class="player-top">
             <div class="avatar-box" style="background:${safeColor(p.color)};">${renderAv(p)}${leave?'<div class="leave-stamp"><span>休</span></div>':''}</div>
@@ -1381,21 +1391,8 @@
           </div>
           <div class="group-tags">${(p.groups||[]).map(g=>`<span class="gtag">${esc(g)}</span>`).join('')}</div>
           <div class="medal-strip">${badges.length ? badges.slice(0,5).map(b=>`<span class="medal-dot" title="${esc(b.title)}">${esc(b.badge)}</span>`).join('') : '<span style="font-size:10px; color:var(--muted);">尚無勳章</span>'}</div>
-          <div class="companion-strip" title="隨行精靈夥伴">${
-            (() => {
-              const comps = (p.companions || []).slice(0, 5);
-              if (!comps.length) return '';
-              const pool = getDexPool();
-              return comps.map(cid => {
-                const it = pool.find(x => x.id === cid);
-                if (!it) return '';
-                const inner = it.gif
-                  ? `<img src="${esc(it.gif)}" alt="${esc(it.name)}" onerror="this.outerHTML='<span>${esc(it.emoji||'✨')}</span>'" />`
-                  : `<span>${esc(it.emoji||'✨')}</span>`;
-                return `<span class="comp-dot" style="background:${safeColor(it.bg||'#fff6dc')};" title="${esc(it.name)}">${inner}</span>`;
-              }).join('');
-            })()
-          }</div>
+          ${compHtml ? `<div class="companion-strip" title="隨行精靈夥伴">${compHtml}</div>` : ''}
+
           <div class="week-visual ${wst.passed?'pass':''}" title="${esc(weekTip)}" style="margin-bottom:6px;">
             <span class="week-hearts">${heartsHtml}</span>
             <div class="week-mini-wrap">
@@ -1510,6 +1507,7 @@
       const me = state.players.find(p => p.id === state.meId); if (!me) return;
       const pool = getDexPool();
       const myDex = me.dex || {};
+      const myComps = me.companions || [];
       const ownedTypes = pool.filter(it => (myDex[it.id] || 0) > 0).length;
       document.getElementById('dex-progress-txt').textContent = `已收集 ${ownedTypes} / ${pool.length} 種`;
 
@@ -1553,10 +1551,12 @@
             ${items.map(it => {
               const cnt = Number(myDex[it.id]) || 0;
               const owned = cnt > 0;
+              const isComp = owned && myComps.includes(it.id);
               const media = (owned && it.gif)
                 ? `<img src="${esc(it.gif)}" alt="${esc(it.name)}" onerror="this.outerHTML='<span>${esc(it.emoji||'✨')}</span>'" />`
                 : `<span>${esc(it.emoji || '✨')}</span>`;
-              return `<div class="dex-card ${owned?'owned':'locked'} ${g.cls}">
+              return `<div class="dex-card ${owned?'owned':'locked'} ${g.cls} ${isComp?'is-comp':''}" ${owned ? `data-toggle-comp="${esc(it.id)}" style="cursor:pointer;" title="點我設為／取消隨行夥伴（最多 5 隻）"` : ''}>
+                ${isComp ? `<span class="comp-badge">隨行中</span>` : ''}
                 ${owned ? `<span class="dex-count">×${cnt}</span>` : ''}
                 <div class="dex-media" style="background:${safeColor(it.bg||'#f5f2f7')};">${media}</div>
                 <div class="dex-name">${owned ? esc(it.name) : '？？？'}</div>
@@ -1942,7 +1942,8 @@
           avatar: document.getElementById('jf-avatar').value || '🌸',
           avatarImg: state.joinAvatarImg || '', color: safeColor(document.getElementById('jf-color').value),
           groups, goalType: document.getElementById('jf-gtype').value, goalTarget: Math.max(1, Number(document.getElementById('jf-gtarget').value)||8),
-          pin: (document.getElementById('jf-pin').value || '').trim()
+          pin: (document.getElementById('jf-pin').value || '').trim(),
+          companions: []
         };
         await Backend.addPlayer(newP);
         state.meId = newP.id; localStorage.setItem(LS.player, newP.id);
@@ -2042,7 +2043,7 @@
       });
 
       document.getElementById('btn-admin-add-player').addEventListener('click', () => {
-        state.players.push({ id:'p_'+Date.now(), order: state.players.length+1, name:`老師 ${state.players.length+1}`, avatar:'🌸', avatarImg:'', color:'#72b6f5', groups:[], goalType:'count', goalTarget:8, pin:'' });
+        state.players.push({ id:'p_'+Date.now(), order: state.players.length+1, name:`老師 ${state.players.length+1}`, avatar:'🌸', avatarImg:'', color:'#72b6f5', groups:[], goalType:'count', goalTarget:8, pin:'', companions:[] });
         renderSettings(); toast('已新增成員，記得按上方「儲存全部設定」');
       });
 
@@ -2096,6 +2097,7 @@
             groups: [...b.querySelectorAll('.pe-grp:checked')].map(c=>c.value),
             pin: (b.querySelector('.pe-pin').value || '').trim(),
             dex: old.dex || {},
+            companions: old.companions || [],
             usedSeeds: Number(old.usedSeeds) || 0,
             goldSeedClaimedWeeks: old.goldSeedClaimedWeeks || []
           };
@@ -2135,6 +2137,23 @@
         if (e.target.classList.contains('modal-overlay')) { e.target.classList.add('hidden'); return; }
         if (e.target.id==='btn-claim-quest') { const wk=getWeekKey(), q=state.weeklyQuests.find(x=>x.id===wk); if(q){ await Backend.claimQuest(wk, q, state.meId); SFX.ok(); toast('恭喜獲得本週勳章 ✨'); } return; }
         if (e.target.id==='btn-reroll-quest') { const pool=state.config.questPool||DEFAULT_QUEST_POOL; await Backend.setWeeklyQuest(getWeekKey(), pool[Math.floor(Math.random()*pool.length)]); return; }
+        const tc = e.target.closest('[data-toggle-comp]');
+        if (tc) {
+          const cid = tc.dataset.toggleComp;
+          const me = state.players.find(p => p.id === state.meId); if (!me) return;
+          let comps = [...(me.companions || [])];
+          if (comps.includes(cid)) {
+            comps = comps.filter(x => x !== cid);
+            toast('已取消隨行');
+          } else {
+            if (comps.length >= 5) { toast('最多只能帶 5 隻隨行精靈喔！先點一隻取消再選～'); return; }
+            comps.push(cid);
+            toast(`✨ 已設為隨行夥伴！（${comps.length} / 5）`);
+          }
+          me.companions = comps;
+          await db.collection('players').doc(me.id).update({ companions: comps });
+          SFX.pop(3); renderDex(); renderPlayers(); return;
+        }
         if (e.target.id === 'btn-hatch-normal' || e.target.id === 'btn-hatch-gold') {
           const isGold = e.target.id === 'btn-hatch-gold';
           const me = state.players.find(p => p.id === state.meId); if (!me) return;
@@ -2244,66 +2263,6 @@
     bindEvents();
     Backend.init();
   })();
-  </script>
-<script>
-    // === 獨立外掛：圖鑑點擊設為隨行精靈（上限 5 隻）===
-    (function () {
-      function markCompanionCards() {
-        const me = (window.state?.players || []).find(p => p.id === state.meId);
-        if (!me) return;
-        const comps = me.companions || [];
-        document.querySelectorAll('.dex-card').forEach(card => {
-          const isOwned = card.classList.contains('owned');
-          const nameEl = card.querySelector('.dex-name');
-          if (!isOwned || !nameEl) return;
-          const pool = typeof getDexPool === 'function' ? getDexPool() : [];
-          const it = pool.find(x => x.name === nameEl.textContent.trim());
-          if (!it) return;
-          card.dataset.compId = it.id;
-          card.style.cursor = 'pointer';
-          card.title = '點我設為／取消隨行夥伴（最多 5 隻）';
-          const isComp = comps.includes(it.id);
-          card.classList.toggle('is-comp', isComp);
-          let badge = card.querySelector('.comp-badge');
-          if (isComp && !badge) {
-            badge = document.createElement('span');
-            badge.className = 'comp-badge';
-            badge.textContent = '隨行中';
-            card.appendChild(badge);
-          } else if (!isComp && badge) {
-            badge.remove();
-          }
-        });
-      }
-
-      document.body.addEventListener('click', async (e) => {
-        const card = e.target.closest('.dex-card.owned');
-        if (!card || !card.dataset.compId) return;
-        const cid = card.dataset.compId;
-        const me = (window.state?.players || []).find(p => p.id === state.meId);
-        if (!me || !window.db) return;
-        let comps = [...(me.companions || [])];
-        if (comps.includes(cid)) {
-          comps = comps.filter(x => x !== cid);
-          if (typeof toast === 'function') toast('已取消隨行');
-        } else {
-          if (comps.length >= 5) {
-            if (typeof toast === 'function') toast('最多只能帶 5 隻隨行精靈喔！先點一隻取消再選～');
-            return;
-          }
-          comps.push(cid);
-          if (typeof toast === 'function') toast(`✨ 已設為隨行夥伴！（${comps.length} / 5）`);
-        }
-        me.companions = comps;
-        await db.collection('players').doc(me.id).update({ companions: comps });
-        if (window.SFX?.pop) SFX.pop(3);
-        markCompanionCards();
-        if (typeof renderPlayers === 'function') renderPlayers();
-      });
-
-      // 每次點擊切換分頁或資料更新時，自動幫已擁有的圖鑑卡片補上「隨行中」標記
-      setInterval(markCompanionCards, 800);
-    })();
   </script>
 </body>
 </html>
