@@ -18,8 +18,8 @@
     #ui {
       position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
       background: rgba(255,255,255,0.92); padding: 12px 18px; border-radius: 20px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.12); display: flex; gap: 12px; align-items: center;
-      flex-wrap: wrap; justify-content: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12); display: flex; gap: 10px; align-items: center;
+      flex-wrap: wrap; justify-content: center; max-width: 92vw;
     }
     button {
       border: none; border-radius: 999px; padding: 7px 14px; font-weight: 700;
@@ -27,7 +27,8 @@
     }
     #loading {
       position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
-      font-weight: 900; color: #5b556e; font-size: 16px;
+      font-weight: 900; color: #5b556e; font-size: 16px; background: rgba(255,255,255,0.88);
+      padding: 10px 18px; border-radius: 999px; pointer-events: none;
     }
   </style>
 </head>
@@ -75,6 +76,7 @@
 
     let currentVrm = null;
     let crownMesh = null;
+    let loadSeq = 0; // 用來防止連點造成多個模型疊在一起
 
     function createCrown() {
       const g = new THREE.Mesh(
@@ -85,29 +87,44 @@
       return g;
     }
 
-    window.switchModel = function(url) {
-      document.getElementById('loading').style.display = 'block';
+    function clearCurrentVrm() {
       if (currentVrm) {
         scene.remove(currentVrm.scene);
         VRMUtils.deepDispose(currentVrm.scene);
         currentVrm = null;
         crownMesh = null;
       }
+    }
+
+    window.switchModel = function(url) {
+      const mySeq = ++loadSeq;
+      const loadingEl = document.getElementById('loading');
+      loadingEl.style.display = 'block';
+      loadingEl.textContent = '正在載入 3D 動漫角色模型...';
+
+      clearCurrentVrm();
+
       loader.load(url, (gltf) => {
         const vrm = gltf.userData.vrm;
+        // 如果在下載過程中又點了別的角色，直接丟棄這個過期的模型
+        if (mySeq !== loadSeq) {
+          VRMUtils.deepDispose(vrm.scene);
+          return;
+        }
+        clearCurrentVrm();
         VRMUtils.removeUnnecessaryVertices(gltf.scene);
         VRMUtils.removeUnnecessaryJoints(gltf.scene);
-        vrm.scene.rotation.y = Math.PI; // 轉向正面對鏡頭
+        vrm.scene.rotation.y = Math.PI;
         scene.add(vrm.scene);
         currentVrm = vrm;
-        document.getElementById('loading').style.display = 'none';
+        loadingEl.style.display = 'none';
       }, undefined, (err) => {
-        document.getElementById('loading').textContent = '找不到模型檔，請確認 models/ 資料夾裡有 .vrm 檔';
+        if (mySeq !== loadSeq) return;
+        loadingEl.textContent = '找不到模型檔：' + url;
         console.error(err);
       });
     };
 
-    // 即時更改髮色
     document.getElementById('hairColor').addEventListener('input', (e) => {
       if (!currentVrm) return;
       const color = new THREE.Color(e.target.value);
@@ -123,7 +140,6 @@
       });
     });
 
-    // 把成就配件掛到「頭部骨架」
     document.getElementById('btnCrown').addEventListener('click', () => {
       if (!currentVrm) return;
       const headNode = currentVrm.humanoid?.getNormalizedBoneNode('head');
@@ -137,14 +153,12 @@
       }
     });
 
-    // 呼吸與眨眼動畫
     const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
       const dt = clock.getDelta();
       if (currentVrm) {
         const t = clock.elapsedTime;
-        // 自動眨眼
         if (currentVrm.expressionManager) {
           const blink = Math.sin(t * 0.9) > 0.98 ? 1 : 0;
           currentVrm.expressionManager.setValue('blink', blink);
@@ -162,7 +176,8 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    switchModel('models/female.vrm');
+    // 預設直接載入第一個角色
+    switchModel('models/AvatarSample_A.vrm');
   </script>
 </body>
 </html>
