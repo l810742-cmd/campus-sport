@@ -517,7 +517,16 @@
     .days-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .day-btn { padding: 10px 6px; font-size: 15px; font-weight: 700; background: #fcfafd; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; }
     .day-btn.active { background: var(--peach); color: #fff; border-color: transparent; }
-  </style>
+/* === 其他本週有打卡的老師（稍微縮小，讓畫面熱鬧不擁擠） === */
+    .garden-parade.is-other { z-index: 2; opacity: 0.94; }
+    .garden-parade.is-other .parade-leader {
+      width: 30px; height: 30px; font-size: 16px; border-width: 2px;
+    }
+    .garden-parade.is-other .parade-pet {
+      width: 20px; height: 20px; font-size: 12px; border-width: 1.5px;
+    }
+    .garden-parade.is-me { z-index: 4; }  
+</style>
   </head>
 <body>
 
@@ -1491,19 +1500,26 @@
     const GARDEN_FLOWER_NAME = '🎆 元旦煙火菊';
     const GARDEN_FLOWERS = ['🌼', '🌸', '🌷', '🌻', '💐', '🌺', '🍀'];
 let paradeTimer = null;
-    function startParadeWander(paradeEl) {
-      if (paradeTimer) { clearTimeout(paradeTimer); paradeTimer = null; }
-      let curX = 48, curY = 52; // 一打開直接在花園中央附近
+    let paradeTimers = [];
+    function clearAllParadeTimers() {
+      paradeTimers.forEach(t => clearTimeout(t));
+      paradeTimers = [];
+    }
+
+    function startParadeWander(paradeEl, startX, startY) {
+      let curX = startX;
+      let curY = startY;
+      paradeEl.style.left = `${curX}%`;
+      paradeEl.style.top = `${curY}%`;
 
       function step() {
         if (!paradeEl || !paradeEl.isConnected) return;
-        // 隨機選一個花園內的安全座標（不超出地圖邊界）
         const nextX = 12 + Math.random() * 76; // 12% ~ 88%
         const nextY = 16 + Math.random() * 68; // 16% ~ 84%
         const dist = Math.hypot(nextX - curX, nextY - curY);
 
-        // 慢速散步：距離越遠走越久（約每 1% 距離花 0.28 秒，至少走 4 秒）
-        const durationSec = Math.max(4, dist * 0.28);
+        // 真實慢速散步：距離越遠走越久（約每 1% 距離花 0.28 秒，至少走 4.5 秒）
+        const durationSec = Math.max(4.5, dist * 0.28);
         const dir = nextX >= curX ? 1 : -1;
 
         paradeEl.style.transitionDuration = `${durationSec.toFixed(2)}s`;
@@ -1514,13 +1530,14 @@ let paradeTimer = null;
         curX = nextX;
         curY = nextY;
 
-        // 走到目的地後稍停 1.2～2.5 秒再出發去下一個地方
-        const pauseMs = 1200 + Math.random() * 1300;
-        paradeTimer = setTimeout(step, durationSec * 1000 + pauseMs);
+        const pauseMs = 1500 + Math.random() * 2000; // 休息 1.5～3.5 秒再走
+        const t = setTimeout(step, durationSec * 1000 + pauseMs);
+        paradeTimers.push(t);
       }
 
-      // 給瀏覽器一瞬間繪製起始點，再開始慢慢散步
-      setTimeout(step, 80);
+      const initDelay = 120 + Math.random() * 600;
+      const t0 = setTimeout(step, initDelay);
+      paradeTimers.push(t0);
     }
     function renderCampusGarden() {
       const field = document.getElementById('garden-field');
@@ -1563,29 +1580,48 @@ let paradeTimer = null;
         sp.style.fontSize = `${16 + (i % 3) * 4}px`;
         field.appendChild(sp);
       }
-// === 🚶‍♀️ 更新花田散步小隊（自己的頭像 + 最多 5 隻隨行精靈） ===
+// === 🚶‍♀️ 更新花田散步小隊（自己 + 所有本週有打卡的老師，最多 10 位同框） ===
+      clearAllParadeTimers();
       field.querySelectorAll('.garden-parade').forEach(el => el.remove());
-      const curMe = state.players.find(p => p.id === state.meId);
-      if (curMe) {
-        const parade = document.createElement('div');
-        parade.className = 'garden-parade';
 
-        // 隊長：目前登入老師的頭像
+      const dPool = getDexPool();
+      // 整理本週有打卡的老師與各自總分鐘
+      const weekMinMap = {};
+      ws.forEach(w => {
+        if (!w.playerId) return;
+        weekMinMap[w.playerId] = (weekMinMap[w.playerId] || 0) + (Number(w.minutes) || 0);
+      });
+
+      const activeIds = new Set(Object.keys(weekMinMap));
+      
+      const walkers = state.players
+        .filter(p => activeIds.has(p.id))
+        .slice(0, 10); // 避免地圖過度擁擠，最多同框 10 位老師
+
+      walkers.forEach((p, wIdx) => {
+        const isMe = p.id === state.meId;
+        const parade = document.createElement('div');
+        parade.className = `garden-parade ${isMe ? 'is-me' : 'is-other'}`;
+
+        const mins = weekMinMap[p.id] || 0;
+        parade.title = `${p.name}（本週已運動 ${mins} 分鐘）`;
+
+        // 隊長頭像
         const leader = document.createElement('div');
         leader.className = 'parade-leader';
-        leader.style.background = safeColor(curMe.color);
-        leader.innerHTML = renderAv(curMe);
+        leader.style.background = safeColor(p.color);
+        leader.innerHTML = renderAv(p);
         parade.appendChild(leader);
 
-        // 後面跟著的隨行精靈（上限 5 隻，錯開彈跳節奏更可愛）
-        const dPool = getDexPool();
-        (curMe.companions || []).slice(0, 5).forEach((cid, idx) => {
+        // 隨行精靈：自己帶最多 5 隻，其他老師帶前 2 隻保持畫面清爽
+        const petLimit = isMe ? 5 : 2;
+        (p.companions || []).slice(0, petLimit).forEach((cid, idx) => {
           const it = dPool.find(x => x.id === cid);
           if (!it) return;
           const pet = document.createElement('div');
           pet.className = 'parade-pet';
           pet.style.background = safeColor(it.bg || '#fff6dc');
-          pet.style.animationDelay = `${(idx + 1) * 0.09}s`;
+          pet.style.animationDelay = `${(idx + 1) * 0.11}s`;
           pet.innerHTML = it.gif
             ? `<img src="${esc(it.gif)}" alt="${esc(it.name)}" onerror="this.outerHTML='<span>${esc(it.emoji||'✨')}</span>'" />`
             : `<span>${esc(it.emoji || '✨')}</span>`;
@@ -1593,8 +1629,12 @@ let paradeTimer = null;
         });
 
         field.appendChild(parade);
-        startParadeWander(parade);
-      }
+
+        // 分散起始位置，一打開頁面大家就均勻分布在六合國小裡
+        const startX = isMe ? 48 : 16 + ((wIdx * 31) % 68);
+        const startY = isMe ? 52 : 20 + ((wIdx * 43) % 58);
+        startParadeWander(parade, startX, startY);
+      });
       const me = state.players.find(p => p.id === state.meId);
       const claimed = (me?.claimedBloomWeeks || []).includes(wk);
       const btn = document.getElementById('btn-claim-bloom');
