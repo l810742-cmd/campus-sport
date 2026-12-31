@@ -557,6 +557,35 @@
     .garden-parade.is-left .parade-bubble {
       transform: translateX(-50%) scaleX(-1);
     }
+    /* === 🌼 打卡即時冒花發光 & 撒花彩帶特效 === */
+    .garden-flower.is-new {
+      font-size: 28px !important;
+      z-index: 6;
+      filter: drop-shadow(0 0 10px #ffd166) drop-shadow(0 0 16px #ff8fa3);
+      animation: newFlowerBloom 1.6s ease-out forwards;
+    }
+    @keyframes newFlowerBloom {
+      0%   { transform: scale(0) rotate(-30deg); opacity: 0; }
+      25%  { transform: scale(1.6) rotate(12deg); opacity: 1; }
+      45%  { transform: scale(1.2) rotate(-6deg); opacity: 1; }
+      65%  { transform: scale(1.4) rotate(4deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -16px;
+      width: 9px;
+      height: 14px;
+      border-radius: 3px;
+      z-index: 350;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+      85%  { opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
   </style>
   </head>
 <body>
@@ -825,6 +854,8 @@
           <div class="setting-grid" style="margin-bottom:10px;">
             <div><label class="field-label">全校目標：總次數（次）</label><input id="set-school-count" type="number" min="1" /></div>
             <div><label class="field-label">全校目標：總分鐘（分）</label><input id="set-school-min" type="number" min="10" /></div>
+            <div><label class="field-label">🌼 花園週目標（分鐘）</label><input id="set-garden-goal" type="number" min="30" /></div>
+            <div><label class="field-label">🌺 本週限定大花名稱（可加 Emoji）</label><input id="set-garden-flower" type="text" maxlength="20" placeholder="例：🎆 元旦煙火菊" /></div>
           </div>
           <label class="field-label">小團體名稱清單（一行一個，可讓老師複選加入）</label>
           <textarea id="set-groups" rows="4"></textarea>
@@ -1132,6 +1163,8 @@
       weeklyTargetMinutes: 150,
       recommendedSingleMinutes: 30,
       schoolTargets: { count: 150, minutes: 4500 },
+      gardenWeeklyGoal: 500,
+      gardenFlowerName: '🎆 元旦煙火菊',
       groups: ['行政處室', '低年級', '中年級', '高年級', '科任', '自組小隊'],
       reactions: [
         { key: 'r0', emoji: '👏', label: '水啦',       kind: 'praise' },
@@ -1462,6 +1495,19 @@
     }
 
     let toastT = null;
+    function launchConfetti() {
+      const colors = ['#ff8fa3', '#52c4a8', '#ffd166', '#72b6f5', '#a992fa'];
+      for (let i = 0; i < 36; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti-piece';
+        c.style.left = `${Math.random() * 100}vw`;
+        c.style.background = colors[i % colors.length];
+        c.style.animationDuration = `${1.4 + Math.random() * 1.4}s`;
+        c.style.animationDelay = `${Math.random() * 0.25}s`;
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 3200);
+      }
+    }
     function toast(msg) { const el=document.getElementById('toast'); el.textContent=msg; el.classList.remove('hidden'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.add('hidden'), 2800); }
     function fxPop(x, y, txt) { const s=document.createElement('span'); s.className='fx-pop'; s.textContent=txt; s.style.left=`${x+(Math.random()-0.5)*34}px`; s.style.top=`${y-8}px`; document.getElementById('fx-layer').appendChild(s); setTimeout(()=>s.remove(), 750); }
     function queueReact(wId, rKey, btn) {
@@ -1575,6 +1621,14 @@ let paradeTimer = null;
       const field = document.getElementById('garden-field');
       if (!field) return;
 
+      // 動態讀取管理員設定的目標分鐘與限定大花名稱
+      const GARDEN_WEEKLY_GOAL = Math.max(30, Number(state.config.gardenWeeklyGoal) || 500);
+      const GARDEN_FLOWER_NAME = (state.config.gardenFlowerName || '🎆 元旦煙火菊').trim();
+      const goalTextEl = document.getElementById('garden-goal-text');
+      if (goalTextEl) {
+        goalTextEl.textContent = `本週全校累積 ${GARDEN_WEEKLY_GOAL} 分鐘，操場就會開出限定大花「${GARDEN_FLOWER_NAME}」！`;
+      }
+
       const wk = getWeekKey();
       const ws = realWorkouts().filter(w => w.date && getWeekKeyFromDateStr(w.date) === wk);
       const totalMin = ws.reduce((s, w) => s + (Number(w.minutes) || 0), 0);
@@ -1610,7 +1664,14 @@ let paradeTimer = null;
         sp.style.left = `${4 + ((i * 37) % 90)}%`;
         sp.style.top = `${12 + ((i * 53) % 72)}%`;
         sp.style.fontSize = `${16 + (i % 3) * 4}px`;
+        // 新打卡的那一朵會放大彈跳發光
+        if (state.justBloomedFlower && i === renderCount - 1) {
+          sp.classList.add('is-new');
+        }
         field.appendChild(sp);
+      }
+      if (state.justBloomedFlower) {
+        state.justBloomedFlower = false;
       }
 // === 🚶‍♀️ 更新花田散步小隊（自己 + 所有本週有打卡的老師，最多 10 位同框） ===
       clearAllParadeTimers();
@@ -2122,6 +2183,8 @@ parade.addEventListener('click', (ev) => {
       document.getElementById('set-rec-min').value = state.config.recommendedSingleMinutes || 30;
       document.getElementById('set-school-count').value = (state.config.schoolTargets&&state.config.schoolTargets.count)||150;
       document.getElementById('set-school-min').value = (state.config.schoolTargets&&state.config.schoolTargets.minutes)||4500;
+      document.getElementById('set-garden-goal').value = Number(state.config.gardenWeeklyGoal) || 500;
+      document.getElementById('set-garden-flower').value = state.config.gardenFlowerName || '🎆 元旦煙火菊';
       document.getElementById('set-groups').value = (state.config.groups||DEFAULT_CONFIG.groups).join('\n');
       document.getElementById('set-excuses').value = (state.config.excuses||[]).join('\n');
 
@@ -2366,6 +2429,14 @@ parade.addEventListener('click', (ev) => {
         };
         if (state.editingId) await Backend.updateWorkout(state.editingId, payload); else await Backend.addWorkout(payload);
         await checkHolidayRewards(payload);
+        if (!state.editingId) {
+          state.justBloomedFlower = true;
+          launchConfetti();
+        }
+        if (!state.editingId) {
+          state.justBloomedFlower = true;
+          launchConfetti();
+        }
         SFX.ok(); document.getElementById('modal-workout').classList.add('hidden'); toast(`打卡完成 ✨ +${payload.exp} EXP`);
       });
 
@@ -2443,6 +2514,8 @@ parade.addEventListener('click', (ev) => {
           weeklyTargetMinutes: Math.max(10, Number(document.getElementById('set-week-min').value) || 150),
           recommendedSingleMinutes: Math.max(5, Number(document.getElementById('set-rec-min').value) || 30),
           schoolTargets: { count: Math.max(1, Number(document.getElementById('set-school-count').value)||150), minutes: Math.max(10, Number(document.getElementById('set-school-min').value)||4500) },
+          gardenWeeklyGoal: Math.max(30, Number(document.getElementById('set-garden-goal').value) || 500),
+          gardenFlowerName: document.getElementById('set-garden-flower').value.trim() || '🎆 元旦煙火菊',
           groups: document.getElementById('set-groups').value.split('\n').map(s=>s.trim()).filter(Boolean),
           reactions: [...document.querySelectorAll('.reaction-edit-row')].map(r=>({ key:r.dataset.rk, emoji:r.querySelector('.re-e').value.trim()||'✨', label:r.querySelector('.re-l').value.trim()||'水啦', kind:r.querySelector('.re-k').value })),
           excuses: document.getElementById('set-excuses').value.split('\n').map(s=>s.trim()).filter(Boolean),
