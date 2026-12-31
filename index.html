@@ -270,18 +270,40 @@
       display: flex; justify-content: space-between; align-items: center;
       margin-top: 8px; gap: 8px; flex-wrap: wrap;
     }
-    /* === 🚶‍♀️ 花田散步小隊（角色 + 最多 5 隻隨行精靈） === */
+    /* === 🚶‍♀️ 花田散步小隊（全花園隨機慢速漫步） === */
     .garden-parade {
       position: absolute;
-      bottom: 8px;
-      left: -260px;
+      left: 50%;
+      top: 50%;
       display: flex;
-      flex-direction: row-reverse; /* 頭像排在最前面（右邊） */
+      flex-direction: row-reverse; /* 隊長排在最前面 */
       align-items: flex-end;
       gap: 6px;
       z-index: 3;
       pointer-events: none;
-      animation: paradeWalk 16s linear infinite;
+      transform: translate(-50%, -50%) scaleX(1);
+      transition-property: left, top;
+      transition-timing-function: linear;
+    }
+    .parade-leader {
+      width: 40px; height: 40px; border-radius: 50%; overflow: hidden;
+      display: grid; place-items: center; font-size: 22px; flex-shrink: 0;
+      border: 2.5px solid #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+      animation: paradeHop 0.72s ease-in-out infinite alternate; /* 放慢彈跳節奏 */
+    }
+    .parade-leader img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .parade-pet {
+      width: 28px; height: 28px; border-radius: 50%; overflow: hidden;
+      display: grid; place-items: center; font-size: 16px; flex-shrink: 0;
+      border: 2px solid #fff;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.14);
+      animation: paradeHop 0.72s ease-in-out infinite alternate; /* 放慢彈跳節奏 */
+    }
+    .parade-pet img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    @keyframes paradeHop {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-4px); }
     }
     .parade-leader {
       width: 40px; height: 40px; border-radius: 50%; overflow: hidden;
@@ -1468,7 +1490,38 @@
     const GARDEN_WEEKLY_GOAL = 500; // 本週全校目標分鐘數
     const GARDEN_FLOWER_NAME = '🎆 元旦煙火菊';
     const GARDEN_FLOWERS = ['🌼', '🌸', '🌷', '🌻', '💐', '🌺', '🍀'];
+let paradeTimer = null;
+    function startParadeWander(paradeEl) {
+      if (paradeTimer) { clearTimeout(paradeTimer); paradeTimer = null; }
+      let curX = 48, curY = 52; // 一打開直接在花園中央附近
 
+      function step() {
+        if (!paradeEl || !paradeEl.isConnected) return;
+        // 隨機選一個花園內的安全座標（不超出地圖邊界）
+        const nextX = 12 + Math.random() * 76; // 12% ~ 88%
+        const nextY = 16 + Math.random() * 68; // 16% ~ 84%
+        const dist = Math.hypot(nextX - curX, nextY - curY);
+
+        // 慢速散步：距離越遠走越久（約每 1% 距離花 0.28 秒，至少走 4 秒）
+        const durationSec = Math.max(4, dist * 0.28);
+        const dir = nextX >= curX ? 1 : -1;
+
+        paradeEl.style.transitionDuration = `${durationSec.toFixed(2)}s`;
+        paradeEl.style.transform = `translate(-50%, -50%) scaleX(${dir})`;
+        paradeEl.style.left = `${nextX}%`;
+        paradeEl.style.top = `${nextY}%`;
+
+        curX = nextX;
+        curY = nextY;
+
+        // 走到目的地後稍停 1.2～2.5 秒再出發去下一個地方
+        const pauseMs = 1200 + Math.random() * 1300;
+        paradeTimer = setTimeout(step, durationSec * 1000 + pauseMs);
+      }
+
+      // 給瀏覽器一瞬間繪製起始點，再開始慢慢散步
+      setTimeout(step, 80);
+    }
     function renderCampusGarden() {
       const field = document.getElementById('garden-field');
       if (!field) return;
@@ -1540,6 +1593,7 @@
         });
 
         field.appendChild(parade);
+        startParadeWander(parade);
       }
       const me = state.players.find(p => p.id === state.meId);
       const claimed = (me?.claimedBloomWeeks || []).includes(wk);
