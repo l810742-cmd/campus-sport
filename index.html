@@ -553,6 +553,10 @@
       0% { transform: translateX(-50%) scale(0.7); opacity: 0; }
       100% { transform: translateX(-50%) scale(1); opacity: 1; }
     }
+    /* 修正：小隊往左走 (scaleX(-1)) 時，讓對話氣泡的文字翻回正向 */
+    .garden-parade.is-left .parade-bubble {
+      transform: translateX(-50%) scaleX(-1);
+    }
   </style>
   </head>
 <body>
@@ -1548,6 +1552,7 @@ let paradeTimer = null;
         // 真實慢速散步：距離越遠走越久（約每 1% 距離花 0.28 秒，至少走 4.5 秒）
         const durationSec = Math.max(4.5, dist * 0.28);
         const dir = nextX >= curX ? 1 : -1;
+        paradeEl.classList.toggle('is-left', dir === -1);
 
         paradeEl.style.transitionDuration = `${durationSec.toFixed(2)}s`;
         paradeEl.style.transform = `translate(-50%, -50%) scaleX(${dir})`;
