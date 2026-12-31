@@ -526,7 +526,34 @@
       width: 20px; height: 20px; font-size: 12px; border-width: 1.5px;
     }
     .garden-parade.is-me { z-index: 4; }  
-</style>
+/* === 💬 花田散步老師點擊氣泡 === */
+    .garden-parade {
+      pointer-events: auto !important; /* 讓小隊可以點擊 */
+      cursor: pointer;
+    }
+    .parade-bubble {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.96);
+      color: #3e3a4d;
+      border: 1.5px solid #ffd166;
+      border-radius: 12px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      z-index: 20;
+      pointer-events: none;
+      animation: bubblePop 0.25s ease-out;
+    }
+    @keyframes bubblePop {
+      0% { transform: translateX(-50%) scale(0.7); opacity: 0; }
+      100% { transform: translateX(-50%) scale(1); opacity: 1; }
+    }
+  </style>
   </head>
 <body>
 
@@ -1627,7 +1654,21 @@ let paradeTimer = null;
             : `<span>${esc(it.emoji || '✨')}</span>`;
           parade.appendChild(pet);
         });
-
+parade.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          field.querySelectorAll('.parade-bubble').forEach(b => b.remove());
+          const msgs = [
+            `✨ 本週已運動 ${mins} 分鐘！`,
+            `💧 記得多喝水喔～`,
+            `🔥 操場散步好舒服！`,
+            `🌼 離開花又近一步啦！`
+          ];
+          const bubble = document.createElement('div');
+          bubble.className = 'parade-bubble';
+          bubble.textContent = `${p.name}：${msgs[Math.floor(Math.random() * msgs.length)]}`;
+          parade.appendChild(bubble);
+          setTimeout(() => bubble.remove(), 3000);
+        });
         field.appendChild(parade);
 
         // 分散起始位置，一打開頁面大家就均勻分布在六合國小裡
