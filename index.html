@@ -219,15 +219,24 @@
     .garden-title { font-size: 16px; font-weight: 900; color: #166534; }
     .garden-sub { font-size: 12px; font-weight: 700; color: #2f7a53; }
     .garden-field {
-      position: relative; width: 100%; height: 150px; /* 拉高一點讓校園配置更清楚 */
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;   /* 關鍵：自動貼合校園配置圖的 16:9 比例，不裁切 */
+      max-height: 420px;      /* 電腦版避免高度太大佔滿整個畫面 */
+      margin: 0 auto;
       border-radius: 16px;
+      background-color: #d4f1e2;
       background-image:
-        linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(184,233,201,0.22) 100%),
-        url('campus_bg.jpg'); /* 如果放在 images 資料夾就改成 url('images/campus_bg.png') */
-      background-size: cover;
+        linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(184,233,201,0.12) 100%),
+        url('campus_bg.png'); /* 確認檔名與路徑跟你的圖一致 */
+      background-size: 100% 100%; /* 確保四個角落都完整呈現 */
       background-position: center;
-      border: 1.5px dashed rgba(22, 101, 52, 0.35); overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
+      background-repeat: no-repeat;
+      border: 1.5px dashed rgba(22, 101, 52, 0.35);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .garden-flower {
       position: absolute; font-size: 18px; line-height: 1;
